@@ -40,4 +40,4 @@ Query OK
 
 *A's first SELECT returns count 2; the later SELECT returns count 3 and total 1500. No report publication is executed.*
 
-<small>Verified against MySQL 8.4.11 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/phantom-read.yaml)</small>
+<small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/phantom-read.yaml)</small>

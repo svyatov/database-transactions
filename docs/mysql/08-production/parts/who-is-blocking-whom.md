@@ -64,4 +64,4 @@ B> SELECT balance FROM accounts WHERE id = 2; -- A's separate uncommitted change
 (1 row)
 ```
 
-<small>Verified against MySQL 8.4.11 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/08-production/who-is-blocking-whom.yaml)</small>
+<small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/08-production/who-is-blocking-whom.yaml)</small>
