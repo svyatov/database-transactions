@@ -10,7 +10,7 @@ B: COMMIT
 A: SELECT balance → 110; one deposit gone
 ```
 
-*Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back.*
+_Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -44,7 +44,7 @@ A> COMMIT;
 Query OK
 ```
 
-*B uses its captured 100 plus 10 in this SQL UPDATE. A has committed; this stale replacement succeeds in the displayed schedule.*
+_B uses its captured 100 plus 10 in this SQL UPDATE. A has committed; this stale replacement succeeds in the displayed schedule._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -60,6 +60,6 @@ A> SELECT balance FROM accounts WHERE id = 1; -- two +10 deposits, but only one 
 (1 row)
 ```
 
-*A's deposit vanished without any error. Fixes: atomic UPDATE or SELECT FOR UPDATE; see the lesson.*
+_A's deposit vanished without any error. Fixes: atomic UPDATE or SELECT FOR UPDATE; see the lesson._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/lost-update-read-committed.yaml)</small>

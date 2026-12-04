@@ -8,7 +8,7 @@ B: COMMIT ← transfer done, invariant intact
 A: SELECT bob → 75 ← 50+75=125, money that never existed
 ```
 
-*The invariant: alice + bob = 100 at every moment. A is an auditor summing the accounts row by row; B transfers 25 between them mid-audit.*
+_The invariant: alice + bob = 100 at every moment. A is an auditor summing the accounts row by row; B transfers 25 between them mid-audit._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -42,7 +42,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Neither row was ever wrong — A read alice BEFORE the transfer and bob AFTER it. Fresh-snapshot-per-statement cannot hold two rows still. REPEATABLE READ can:*
+_Neither row was ever wrong — A read alice BEFORE the transfer and bob AFTER it. Fresh-snapshot-per-statement cannot hold two rows still. REPEATABLE READ can:_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;

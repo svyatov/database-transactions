@@ -10,7 +10,7 @@ A: same read, READ COMMITTED
 B: INSERT slot 17 — no wait
 ```
 
-*A runs the classic "hold the range while I decide" query. Slots 10 and 20 exist; 11–19 is a gap — nothing there to lock. Or is there?*
+_A runs the classic "hold the range while I decide" query. Slots 10 and 20 exist; 11–19 is a gap — nothing there to lock. Or is there?_
 
 ```transcript
 A> BEGIN;
@@ -24,7 +24,7 @@ A> SELECT slot FROM bookings WHERE slot BETWEEN 10 AND 20 FOR UPDATE;
 (2 rows)
 ```
 
-*B books slot 15. No such row exists — yet the INSERT blocks.*
+_B books slot 15. No such row exists — yet the INSERT blocks._
 
 ```transcript
 B> BEGIN;
@@ -49,7 +49,7 @@ B> COMMIT;
 Query OK
 ```
 
-*Same story at READ COMMITTED: the locking read locks only the three rows it found — the gaps stay free.*
+_Same story at READ COMMITTED: the locking read locks only the three rows it found — the gaps stay free._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;

@@ -6,7 +6,7 @@ description: Transaction concepts and engine comparisons, with scoped demonstrat
 
 Two halves. The theory doesn't change when you switch databases: what a transaction promises,
 what the isolation levels trade away, and the full vocabulary of things that go wrong. What each
-engine actually *does* about that vocabulary changes a great deal, and the comparison below puts
+engine actually _does_ about that vocabulary changes a great deal, and the comparison below puts
 PostgreSQL's and MySQL's answers in adjacent cells. Demonstrated schedules, documented contracts, and marked derivations have distinct evidence limits. Not every reference cell has a direct execution.
 
 ## Theory

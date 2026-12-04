@@ -8,7 +8,7 @@ A: ROLLBACK ← bob's credit vanishes too
 B: SELECT → alice 100, bob 50 ← nothing changed
 ```
 
-*A transfers 150 from alice to bob. Crediting bob works fine…*
+_A transfers 150 from alice to bob. Crediting bob works fine…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -24,14 +24,14 @@ B> SELECT balance FROM accounts WHERE owner = 'bob'; -- B can't see A's uncommit
 (1 row)
 ```
 
-*…but debiting alice violates the CHECK constraint — she only has 100.*
+_…but debiting alice violates the CHECK constraint — she only has 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 150 WHERE owner = 'alice'; -- check_violation
 ERROR:  23514: new row for relation "accounts" violates check constraint "accounts_balance_check"
 ```
 
-*This run uses full ROLLBACK after the CHECK violation. Bob's earlier credit is undone along with the failed transfer.*
+_This run uses full ROLLBACK after the CHECK violation. Bob's earlier credit is undone along with the failed transfer._
 
 ```transcript
 A> ROLLBACK;

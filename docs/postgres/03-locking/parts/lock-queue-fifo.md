@@ -42,7 +42,7 @@ M> SELECT application_name AS waiting, pg_blocking_pids(pid) AS blocked_by
 (2 rows)
 ```
 
-*A commits. B completes while C is observed waiting again.*
+_A commits. B completes while C is observed waiting again._
 
 ```transcript
 A> COMMIT;

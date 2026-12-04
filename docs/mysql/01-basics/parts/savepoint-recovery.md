@@ -11,7 +11,7 @@ A> SAVEPOINT before_risky;
 Query OK
 ```
 
-*The risky branch makes real progress before it fails…*
+_The risky branch makes real progress before it fails…_
 
 ```transcript
 A> INSERT INTO items VALUES (3, 'gizmo');
@@ -21,7 +21,7 @@ A> INSERT INTO items VALUES (4, 'widget'); -- ER_DUP_ENTRY
 ERROR 1062 (23000): Duplicate entry 'widget' for key 'items.name'
 ```
 
-*The transaction is still alive; but the branch is half-done. Rewind all of it in one go.*
+_The transaction is still alive; but the branch is half-done. Rewind all of it in one go._
 
 ```transcript
 A> ROLLBACK TO SAVEPOINT before_risky;

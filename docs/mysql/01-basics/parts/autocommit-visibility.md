@@ -23,7 +23,7 @@ B> SELECT @@autocommit AS autocommit;
 (1 row)
 ```
 
-*No BEGIN; the UPDATE is its own transaction, committed the instant it finishes.*
+_No BEGIN; the UPDATE is its own transaction, committed the instant it finishes._
 
 ```transcript
 A> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -36,7 +36,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- B sees it immediately
 (1 row)
 ```
 
-*Inside an explicit transaction, A's change is invisible to B…*
+_Inside an explicit transaction, A's change is invisible to B…_
 
 ```transcript
 A> BEGIN;
@@ -52,7 +52,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- still the old value
 (1 row)
 ```
 
-*B's next standalone SELECT takes a new snapshot after A commits.*
+_B's next standalone SELECT takes a new snapshot after A commits._
 
 ```transcript
 A> COMMIT;

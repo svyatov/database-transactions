@@ -9,7 +9,7 @@ A: COMMIT
 B: COMMIT
 ```
 
-*A adjusts alice while B adjusts bob; then each peeks at the other's row. In any serial order, at most one of them can see the other's write.*
+_A adjusts alice while B adjusts bob; then each peeks at the other's row. In any serial order, at most one of them can see the other's write._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -43,7 +43,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- …and B sees A's. Information 
 (1 row)
 ```
 
-*Both dirty cross-reads are asserted, then both writers commit. No serial order of these two transactions gives both new values to the readers. No external application arithmetic is executed.*
+_Both dirty cross-reads are asserted, then both writers commit. No serial order of these two transactions gives both new values to the readers. No external application arithmetic is executed._
 
 ```transcript
 A> COMMIT;
@@ -63,7 +63,7 @@ A> UPDATE accounts SET balance = 100;
 Query OK, 2 rows affected
 ```
 
-*After resetting both balances, READ COMMITTED excludes these dirty cross-reads. The two old reads still do not form a serial execution.*
+_After resetting both balances, READ COMMITTED excludes these dirty cross-reads. The two old reads still do not form a serial execution._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;

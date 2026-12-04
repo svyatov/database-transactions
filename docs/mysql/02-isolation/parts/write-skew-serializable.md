@@ -18,7 +18,7 @@ A> SELECT @@innodb_deadlock_detect AS deadlock_detect;
 (1 row)
 ```
 
-*Same story, same statements, same order; only the isolation level differs.*
+_Same story, same statements, same order; only the isolation level differs._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -46,21 +46,21 @@ B> SELECT count(*) AS on_call FROM doctors WHERE on_call;
 (1 row)
 ```
 
-*Those SELECTs took shared locks on the rows they read. A's write now waits for B…*
+_Those SELECTs took shared locks on the rows they read. A's write now waits for B…_
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
 ⏳ A is waiting for a lock…
 ```
 
-*…and B's write closes the cycle. InnoDB detects the deadlock and rolls B back entirely.*
+_…and B's write closes the cycle. InnoDB detects the deadlock and rolls B back entirely._
 
 ```transcript
 B> UPDATE doctors SET on_call = false WHERE name = 'bob'; -- ER_LOCK_DEADLOCK
 ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction
 ```
 
-*B's rollback freed the locks; A's update proceeds.*
+_B's rollback freed the locks; A's update proceeds._
 
 ```transcript
 ⏵ A resumes:
@@ -76,7 +76,7 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- the invariant survi
 (1 row)
 ```
 
-*B starts a fresh SERIALIZABLE transaction and repeats the count. With only one doctor remaining, the application declines the update.*
+_B starts a fresh SERIALIZABLE transaction and repeats the count. With only one doctor remaining, the application declines the update._
 
 ```transcript
 B> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -102,7 +102,7 @@ A> SELECT name, on_call FROM doctors ORDER BY name;
 (2 rows)
 ```
 
-*A standalone SERIALIZABLE SELECT with autocommit=1 is a nonlocking consistent read here.*
+_A standalone SERIALIZABLE SELECT with autocommit=1 is a nonlocking consistent read here._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -127,7 +127,7 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call;
 (1 row)
 ```
 
-*With autocommit=0, A's SERIALIZABLE SELECT instead waits for B's row lock.*
+_With autocommit=0, A's SERIALIZABLE SELECT instead waits for B's row lock._
 
 ```transcript
 A> SET autocommit = 0;

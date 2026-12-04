@@ -17,7 +17,7 @@ B> UPDATE accounts SET balance = 101 WHERE id = 1; -- commits after BEGIN but be
 UPDATE 1
 ```
 
-*The snapshot is taken by the FIRST query, not by BEGIN.*
+_The snapshot is taken by the FIRST query, not by BEGIN._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -28,7 +28,7 @@ A> SELECT id, balance FROM accounts ORDER BY id;
 (2 rows)
 ```
 
-*B changes an existing row AND inserts a new one — both committed instantly.*
+_B changes an existing row AND inserts a new one — both committed instantly._
 
 ```transcript
 B> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -45,7 +45,7 @@ A> SELECT id, balance FROM accounts ORDER BY id; -- not 999 — no non-repeatabl
 (2 rows)
 ```
 
-*A sees its own UPDATE even though B's later changes remain outside the snapshot.*
+_A sees its own UPDATE even though B's later changes remain outside the snapshot._
 
 ```transcript
 A> UPDATE accounts SET balance = 60 WHERE id = 2;
@@ -62,7 +62,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Only a NEW transaction gets a new snapshot.*
+_Only a NEW transaction gets a new snapshot._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;

@@ -15,7 +15,7 @@ A> UPDATE items SET value = value * 2 WHERE id = 1; -- row 1: 10 → 20, uncommi
 Query OK, 1 row affected
 ```
 
-*B targets WHERE value = 10. The latest committed version of row 1 still qualifies; but it's locked by A, so B waits.*
+_B targets WHERE value = 10. The latest committed version of row 1 still qualifies; but it's locked by A, so B waits._
 
 ```transcript
 B> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -28,7 +28,7 @@ B> UPDATE items SET value = 99 WHERE value = 10;
 ⏳ B is waiting for a lock…
 ```
 
-*A commits. B wakes up and re-checks the row it waited for against the NEW version, where value is 20.*
+_A commits. B wakes up and re-checks the row it waited for against the NEW version, where value is 20._
 
 ```transcript
 A> COMMIT;
@@ -38,7 +38,7 @@ Query OK
 Query OK, 0 rows affected
 ```
 
-*0 rows affected; the row slipped away.*
+_0 rows affected; the row slipped away._
 
 ```transcript
 B> COMMIT;

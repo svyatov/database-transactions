@@ -9,7 +9,7 @@ B: ⏵ ALTER TABLE … ADD COLUMN → completes
 C: ⏵ SELECT — just a read! → completes
 ```
 
-*A is any long-lived transaction that has touched the table — a report, a stuck job…*
+_A is any long-lived transaction that has touched the table — a report, a stuck job…_
 
 ```transcript
 A> BEGIN;
@@ -22,14 +22,14 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*The migration needs an exclusive metadata lock, so it waits for A. Expected. But now —*
+_The migration needs an exclusive metadata lock, so it waits for A. Expected. But now —_
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note varchar(50);
 ⏳ B is waiting for a lock…
 ```
 
-*C's new SELECT queues behind the waiting ALTER in this schedule.*
+_C's new SELECT queues behind the waiting ALTER in this schedule._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -44,7 +44,7 @@ M> SELECT state, info FROM performance_schema.processlist
 (2 rows)
 ```
 
-*Only when A ends does the pile-up drain — migration first, then the reads.*
+_Only when A ends does the pile-up drain — migration first, then the reads._
 
 ```transcript
 A> COMMIT;

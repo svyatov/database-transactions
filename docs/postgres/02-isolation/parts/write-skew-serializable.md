@@ -9,7 +9,7 @@ A: COMMIT succeeds in this schedule
 B: COMMIT ← 40001 could not serialize access due to read/write dependencies among transactions
 ```
 
-*Same story, same statements, same order — only the isolation level differs.*
+_Same story, same statements, same order — only the isolation level differs._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL SERIALIZABLE;
@@ -37,7 +37,7 @@ B> UPDATE doctors SET on_call = false WHERE name = 'bob';
 UPDATE 1
 ```
 
-*In this schedule A commits and B is rejected. Other schedules can fail at a statement or select a different victim.*
+_In this schedule A commits and B is rejected. Other schedules can fail at a statement or select a different victim._
 
 ```transcript
 A> COMMIT;
@@ -53,7 +53,7 @@ A> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- the invariant 
 (1 row)
 ```
 
-*B now starts a fresh transaction, checks the count again, and keeps the remaining doctor on call.*
+_B now starts a fresh transaction, checks the count again, and keeps the remaining doctor on call._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL SERIALIZABLE;

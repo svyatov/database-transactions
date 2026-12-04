@@ -10,16 +10,16 @@ Use PostgreSQL 18.6. Work on paper before opening either answer. No installation
 
 Both sessions begin explicit REPEATABLE READ transactions. Their count queries are ordinary SELECTs. Here is the schedule up to the commit attempts:
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | `BEGIN ISOLATION LEVEL REPEATABLE READ` | |
-| 2 | | `BEGIN ISOLATION LEVEL REPEATABLE READ` |
-| 3 | `SELECT count(*)::int AS on_call FROM doctors WHERE on_call` | |
-| 4 | | The same count SELECT |
-| 5 | `UPDATE doctors SET on_call = false WHERE name = 'alice'` | |
-| 6 | | `UPDATE doctors SET on_call = false WHERE name = 'bob'` |
-| 7 | Attempt COMMIT | |
-| 8 | | Attempt COMMIT |
+| Step | A                                                            | B                                                       |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------- |
+| 1    | `BEGIN ISOLATION LEVEL REPEATABLE READ`                      |                                                         |
+| 2    |                                                              | `BEGIN ISOLATION LEVEL REPEATABLE READ`                 |
+| 3    | `SELECT count(*)::int AS on_call FROM doctors WHERE on_call` |                                                         |
+| 4    |                                                              | The same count SELECT                                   |
+| 5    | `UPDATE doctors SET on_call = false WHERE name = 'alice'`    |                                                         |
+| 6    |                                                              | `UPDATE doctors SET on_call = false WHERE name = 'bob'` |
+| 7    | Attempt COMMIT                                               |                                                         |
+| 8    |                                                              | Attempt COMMIT                                          |
 
 Predict both counts, whether either UPDATE waits for the other, both commit responses, and the committed on-call count afterward. Explain whether writing different primary-key rows is enough to preserve the rule. Choose a repair that covers all participating writers and state what its application must do on conflict.
 

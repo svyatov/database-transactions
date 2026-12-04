@@ -8,7 +8,7 @@ A: unlock(42)
 B: ⏵ lock(42) → completes
 ```
 
-*Two deploy runners must not migrate the same database at once. They agree lock 42 means 'migration in progress'.*
+_Two deploy runners must not migrate the same database at once. They agree lock 42 means 'migration in progress'._
 
 ```transcript
 A> SELECT pg_advisory_lock(42);
@@ -24,7 +24,7 @@ B> SELECT pg_try_advisory_lock(42) AS got_it; -- false without waiting to acquir
 (1 row)
 ```
 
-*try-lock says no without waiting. A runner can also queue up for the lock:*
+_try-lock says no without waiting. A runner can also queue up for the lock:_
 
 ```transcript
 B> SELECT pg_advisory_lock(42);
@@ -43,7 +43,7 @@ A> SELECT pg_advisory_unlock(42) AS released;
 (1 row)
 ```
 
-*COMMIT does not release A's session-level advisory lock on key 9.*
+_COMMIT does not release A's session-level advisory lock on key 9._
 
 ```transcript
 A> BEGIN;
@@ -71,7 +71,7 @@ A> SELECT pg_advisory_unlock(9) AS released;
 (1 row)
 ```
 
-*After A commits, the next try-lock checks that its transaction-level key 7 is available.*
+_After A commits, the next try-lock checks that its transaction-level key 7 is available._
 
 ```transcript
 A> BEGIN;

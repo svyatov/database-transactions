@@ -10,12 +10,12 @@ Work on paper first. No installation is needed. Use PostgreSQL 18.6 and the stat
 
 One account starts at 100. Each client intends to deposit 10. Each saves the value returned by its SELECT and computes a literal replacement in application code.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | BEGIN at READ COMMITTED; SELECT balance, save 100 | |
-| 2 | | BEGIN at READ COMMITTED; SELECT balance, save 100 |
-| 3 | UPDATE balance = 110; COMMIT | |
-| 4 | | UPDATE balance = 110; then attempt COMMIT |
+| Step | A                                                 | B                                                 |
+| ---- | ------------------------------------------------- | ------------------------------------------------- |
+| 1    | BEGIN at READ COMMITTED; SELECT balance, save 100 |                                                   |
+| 2    |                                                   | BEGIN at READ COMMITTED; SELECT balance, save 100 |
+| 3    | UPDATE balance = 110; COMMIT                      |                                                   |
+| 4    |                                                   | UPDATE balance = 110; then attempt COMMIT         |
 
 Predict B's UPDATE response and the final committed balance. Explain whether the database knows that each replacement means a separate deposit. Now change **both** transactions to REPEATABLE READ, retaining the same order and reads inside the transactions. Predict what changes. If B encounters a conflict, decide which earlier steps its repair must repeat, and why merely resending 110 is insufficient.
 

@@ -2,11 +2,11 @@
 
 These PostgreSQL 18 controls change different parts of lock waiting:
 
-| Escape hatch | The question it answers |
-|---|---|
-| `NOWAIT` | Can this locking read acquire the required row locks without waiting? A conflicting row lock raises `55P03`. |
+| Escape hatch   | The question it answers                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `NOWAIT`       | Can this locking read acquire the required row locks without waiting? A conflicting row lock raises `55P03`.                |
 | `lock_timeout` | Has an individual lock acquisition waited longer than the configured nonzero limit? The demonstrated expiry raises `55P03`. |
-| `SKIP LOCKED` | Which selected rows can this locking read lock now? Conflicting row locks are skipped. |
+| `SKIP LOCKED`  | Which selected rows can this locking read lock now? Conflicting row locks are skipped.                                      |
 
 ## NOWAIT: fail fast
 

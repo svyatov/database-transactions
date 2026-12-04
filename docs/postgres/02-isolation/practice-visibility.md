@@ -10,17 +10,17 @@ Use PostgreSQL 18.6 and the exact transaction boundaries below. Work on paper: p
 
 The committed rows initially contain `(id, balance)` pairs `(1, 100)` and `(2, 50)`. B's statements below run in autocommit. All A's table reads are ordinary SELECTs without locking clauses.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | `BEGIN ISOLATION LEVEL REPEATABLE READ` | |
-| 2 | | `UPDATE accounts SET balance = 101 WHERE id = 1` |
-| 3 | `SELECT id, balance FROM accounts ORDER BY id` | |
-| 4 | | `UPDATE accounts SET balance = 999 WHERE id = 1` |
-| 5 | | `INSERT INTO accounts VALUES (3, 'carol', 300)` |
-| 6 | `SELECT id, balance FROM accounts ORDER BY id` | |
-| 7 | `UPDATE accounts SET balance = 60 WHERE id = 2` | |
-| 8 | `SELECT id, balance FROM accounts ORDER BY id` | |
-| 9 | `COMMIT`, then the same standalone SELECT | |
+| Step | A                                               | B                                                |
+| ---- | ----------------------------------------------- | ------------------------------------------------ |
+| 1    | `BEGIN ISOLATION LEVEL REPEATABLE READ`         |                                                  |
+| 2    |                                                 | `UPDATE accounts SET balance = 101 WHERE id = 1` |
+| 3    | `SELECT id, balance FROM accounts ORDER BY id`  |                                                  |
+| 4    |                                                 | `UPDATE accounts SET balance = 999 WHERE id = 1` |
+| 5    |                                                 | `INSERT INTO accounts VALUES (3, 'carol', 300)`  |
+| 6    | `SELECT id, balance FROM accounts ORDER BY id`  |                                                  |
+| 7    | `UPDATE accounts SET balance = 60 WHERE id = 2` |                                                  |
+| 8    | `SELECT id, balance FROM accounts ORDER BY id`  |                                                  |
+| 9    | `COMMIT`, then the same standalone SELECT       |                                                  |
 
 The table also has an `owner` column; the initial owners are alice and bob. Predict the ordered rows at steps 3, 6, 8, and 9. Explain whether BEGIN sets the boundary and whether A's UPDATE changes what its next SELECT can see. If a report must retain its starting values, what must its reader avoid?
 

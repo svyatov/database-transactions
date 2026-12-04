@@ -38,7 +38,7 @@ B> SELECT body, version FROM documents WHERE id = 1;
 (1 row)
 ```
 
-*Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit.*
+_Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ COMMITTED;

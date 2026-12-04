@@ -7,7 +7,7 @@ A: COMMIT → releases both
 B: ⏵ SELECT id IN (1,2) … FOR UPDATE → completes
 ```
 
-*Both transfers grab *all* their row locks up front, ordered by id.*
+_Both transfers grab *all* their row locks up front, ordered by id._
 
 ```transcript
 A> BEGIN;
@@ -27,7 +27,7 @@ B> SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
 ⏳ B is waiting for a lock…
 ```
 
-*No cycle is possible: B parks at the first row and holds nothing A needs.*
+_No cycle is possible: B parks at the first row and holds nothing A needs._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 10 WHERE id = 1;

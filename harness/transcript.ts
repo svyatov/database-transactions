@@ -26,7 +26,8 @@ export function renderMarkdown(run: RunResult, dialect: Dialect): string {
   for (const e of run.events) {
     if (e.kind === "note") {
       flush();
-      chunks.push(`*${e.text}*`);
+      const emphasis = e.text.includes("_") ? "*" : "_";
+      chunks.push(`${emphasis}${e.text}${emphasis}`);
     } else {
       fence.push(renderEvent(e, norm, dialect), "");
     }

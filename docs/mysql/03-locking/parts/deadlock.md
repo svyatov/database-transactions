@@ -8,7 +8,7 @@ B: needs alice (id=1) ← 1213 Deadlock found when trying to get lock
 A: ⏵ needs bob (id=2) → completes
 ```
 
-*A transfers 10 from alice to bob; B transfers 25 from bob to alice.*
+_A transfers 10 from alice to bob; B transfers 25 from bob to alice._
 
 ```transcript
 A> BEGIN;
@@ -24,21 +24,21 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2; -- B locks bob
 Query OK, 1 row affected
 ```
 
-*A now needs bob's row (B has it) — it waits.*
+_A now needs bob's row (B has it) — it waits._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 2;
 ⏳ A is waiting for a lock…
 ```
 
-*B now needs alice's row (A has it). A waits for B, B waits for A: a cycle.*
+_B now needs alice's row (A has it). A waits for B, B waits for A: a cycle._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1; -- ER_LOCK_DEADLOCK — B's whole transaction is rolled back…
 ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction
 ```
 
-*The victim's abort frees bob's row, so A's stuck UPDATE completes.*
+_The victim's abort frees bob's row, so A's stuck UPDATE completes._
 
 ```transcript
 ⏵ A resumes:

@@ -6,7 +6,7 @@ B: INSERT order 3 (autocommit)
 A: recount → 3, total 1500; a phantom
 ```
 
-*A runs two SELECTs inside one transaction: a count first, then a count and total.*
+_A runs two SELECTs inside one transaction: a count first, then a count and total._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -22,7 +22,7 @@ A> SELECT count(*) AS n FROM orders WHERE amount >= 100;
 (1 row)
 ```
 
-*Between A's two statements, B commits a new order that matches A's WHERE clause.*
+_Between A's two statements, B commits a new order that matches A's WHERE clause._
 
 ```transcript
 B> INSERT INTO orders VALUES (3, 700);
@@ -38,6 +38,6 @@ A> COMMIT;
 Query OK
 ```
 
-*A's first SELECT returns count 2; the later SELECT returns count 3 and total 1500. No report publication is executed.*
+_A's first SELECT returns count 2; the later SELECT returns count 3 and total 1500. No report publication is executed._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/phantom-read.yaml)</small>

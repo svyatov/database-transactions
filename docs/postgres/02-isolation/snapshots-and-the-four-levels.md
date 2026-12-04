@@ -19,12 +19,12 @@ Snapshot visibility includes prior writes by the reading transaction; sequences 
 separate rules. Updating and locking commands need the operation-specific rules in
 the following lessons.
 
-| You ask for | You get | Plain SELECT snapshot |
-|---|---|---|
-| READ UNCOMMITTED | READ COMMITTED behavior | new snapshot per query |
-| READ COMMITTED, the default | READ COMMITTED | new snapshot per query |
-| REPEATABLE READ | PostgreSQL snapshot isolation, no phantoms from concurrent commits | snapshot from the first non-transaction-control statement |
-| SERIALIZABLE | REPEATABLE READ visibility plus SSI monitoring | transaction snapshot, with possible serialization failure |
+| You ask for                 | You get                                                            | Plain SELECT snapshot                                     |
+| --------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| READ UNCOMMITTED            | READ COMMITTED behavior                                            | new snapshot per query                                    |
+| READ COMMITTED, the default | READ COMMITTED                                                     | new snapshot per query                                    |
+| REPEATABLE READ             | PostgreSQL snapshot isolation, no phantoms from concurrent commits | snapshot from the first non-transaction-control statement |
+| SERIALIZABLE                | REPEATABLE READ visibility plus SSI monitoring                     | transaction snapshot, with possible serialization failure |
 
 [The READ UNCOMMITTED schedule](/postgres/02-isolation/read-committed#no-dirty-reads-even-if-you-ask-for-them)
 demonstrates one uncommitted UPDATE remaining invisible. The

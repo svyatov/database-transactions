@@ -16,14 +16,14 @@ A> INSERT INTO orders VALUES (1, 1); -- FK check locks customers row 1 FOR KEY S
 INSERT 0 1
 ```
 
-*FOR KEY SHARE doesn't mind non-key updates — B can change the balance.*
+_FOR KEY SHARE doesn't mind non-key updates — B can change the balance._
 
 ```transcript
 B> UPDATE customers SET balance = 50 WHERE id = 1;
 UPDATE 1
 ```
 
-*But DELETE needs the strongest row lock (FOR UPDATE) — B has to wait.*
+_But DELETE needs the strongest row lock (FOR UPDATE) — B has to wait._
 
 ```transcript
 B> DELETE FROM customers WHERE id = 1;
@@ -33,7 +33,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*A's order is now committed, so B's DELETE resumes — straight into the FK.*
+_A's order is now committed, so B's DELETE resumes — straight into the FK._
 
 ```transcript
 ⏵ B's blocked statement fails:

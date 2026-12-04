@@ -11,7 +11,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- the same long transaction as be
 (1 row)
 ```
 
-*Same migration — but this time it gives up after a second instead of camping in the queue.*
+_Same migration — but this time it gives up after a second instead of camping in the queue._
 
 ```transcript
 B> SET SESSION lock_wait_timeout = 1;
@@ -21,7 +21,7 @@ B> ALTER TABLE accounts ADD COLUMN note varchar(50); -- ER_LOCK_WAIT_TIMEOUT
 ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
 ```
 
-*After the ALTER times out, C reads successfully while A remains open.*
+_After the ALTER times out, C reads successfully while A remains open._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -34,7 +34,7 @@ A> COMMIT;
 Query OK
 ```
 
-*Retry the migration when it can actually get the lock — now it sails through.*
+_Retry the migration when it can actually get the lock — now it sails through._
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note varchar(50);

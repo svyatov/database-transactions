@@ -4,7 +4,7 @@ description: A phantom read is running the same range query twice and getting ne
 
 # Phantom read
 
-A *phantom read* is running the same *range query* twice inside one transaction and getting
+A _phantom read_ is running the same _range query_ twice inside one transaction and getting
 a changed matching set because another transaction committed an insert, deletion, or predicate-changing update. A changed value in a row already read is the related [non-repeatable read](/concepts/non-repeatable-read). The existing illustration below uses an insert.
 
 ```timeline
@@ -18,18 +18,18 @@ Session A: COMMIT
 
 This is an illustrative timeline. The linked Scenario contains the executed setup and assertions.
 
-The distinction matters because phantoms are about *predicates*, not rows: you can lock
+The distinction matters because phantoms are about _predicates_, not rows: you can lock
 every row you read and still get phantoms, because the new row didn't exist to be locked.
-That's why the SQL standard treats them as a separate, harder anomaly (Adya's *PMP*,
+That's why the SQL standard treats them as a separate, harder anomaly (Adya's _PMP_,
 predicate-many-preceders), and why the standard's REPEATABLE READ is allowed to permit them.
 
 ## Who prevents it
 
-| Level | SQL standard | PostgreSQL | MySQL (InnoDB) |
-|---|---|---|---|
-| READ COMMITTED | permitted | **happens** ([proof](/postgres/02-isolation/read-committed#phantoms)) | **happens** ([proof](/mysql/02-isolation/read-committed#phantoms)) |
-| REPEATABLE READ | *permitted* | prevented, stronger than the standard requires ([proof](/postgres/02-isolation/repeatable-read#one-snapshot-no-phantoms)) | prevented for plain SELECTs ([proof](/mysql/02-isolation/repeatable-read#one-snapshot-no-phantoms)); [current reads see phantoms](/mysql/02-isolation/repeatable-read#current-reads-punch-holes-in-the-snapshot) |
-| SERIALIZABLE | prevented | prevented | prevented |
+| Level           | SQL standard | PostgreSQL                                                                                                                | MySQL (InnoDB)                                                                                                                                                                                                   |
+| --------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| READ COMMITTED  | permitted    | **happens** ([proof](/postgres/02-isolation/read-committed#phantoms))                                                     | **happens** ([proof](/mysql/02-isolation/read-committed#phantoms))                                                                                                                                               |
+| REPEATABLE READ | _permitted_  | prevented, stronger than the standard requires ([proof](/postgres/02-isolation/repeatable-read#one-snapshot-no-phantoms)) | prevented for plain SELECTs ([proof](/mysql/02-isolation/repeatable-read#one-snapshot-no-phantoms)); [current reads see phantoms](/mysql/02-isolation/repeatable-read#current-reads-punch-holes-in-the-snapshot) |
+| SERIALIZABLE    | prevented    | prevented                                                                                                                 | prevented                                                                                                                                                                                                        |
 
 Both engines exclude later concurrent commits from REPEATABLE READ consistent SELECTs in one transaction, plus their own writes. This is not a frozen view for every operation. InnoDB current DML can reach post-snapshot rows; [gap locks](/mysql/03-locking/gap-locks) depend on the query, index, and level. PostgreSQL changing/locking commands have a [changed-target conflict rule](/postgres/02-isolation/repeatable-read#the-write-conflict-sqlstate-40001). The SERIALIZABLE table exclusions use [contracts and marked derivations](/concepts/anomalies-by-engine), not new executions here.
 
@@ -37,7 +37,7 @@ Both engines exclude later concurrent commits from REPEATABLE READ consistent SE
 
 - [Non-repeatable read](/concepts/non-repeatable-read), the row-level version: same row,
   different data.
-- [Write skew](/concepts/write-skew), the predicate problem's evil twin on the *write* side:
+- [Write skew](/concepts/write-skew), the predicate problem's evil twin on the _write_ side:
   two transactions each check a predicate, then jointly falsify it.
 
 ## See it happen

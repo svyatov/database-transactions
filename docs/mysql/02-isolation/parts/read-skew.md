@@ -8,7 +8,7 @@ B: COMMIT (transfer done)
 A: read bob → 75 (50 + 75 = 125!)
 ```
 
-*The rule: alice + bob = 100 in each committed state. A models an auditor reading the accounts row by row; B transfers 25 between them mid-audit.*
+_The rule: alice + bob = 100 in each committed state. A models an auditor reading the accounts row by row; B transfers 25 between them mid-audit._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -45,7 +45,7 @@ A> COMMIT;
 Query OK
 ```
 
-*Neither row was ever wrong; A read alice BEFORE the transfer and bob AFTER it. The repeated REPEATABLE READ consistent SELECTs use one snapshot; the reader makes no changes of its own:*
+_Neither row was ever wrong; A read alice BEFORE the transfer and bob AFTER it. The repeated REPEATABLE READ consistent SELECTs use one snapshot; the reader makes no changes of its own:_
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;

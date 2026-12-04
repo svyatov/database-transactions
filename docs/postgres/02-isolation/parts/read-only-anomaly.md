@@ -12,9 +12,9 @@ Cashier: COMMIT ← receipt 3 lands in the closed batch 1
 Report: re-read batch 1 → 3 receipts ← the published report was wrong
 ```
 
-*The report is modeled by SELECT results; no printing, external publication, or cashier retry is executed.*
+_The report is modeled by SELECT results; no printing, external publication, or cashier retry is executed._
 
-*A bank tracks receipts per deposit batch. The cashier files a receipt into the current batch (1) — slowly.*
+_A bank tracks receipts per deposit batch. The cashier files a receipt into the current batch (1) — slowly._
 
 ```transcript
 Cashier> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -30,7 +30,7 @@ Cashier> INSERT INTO receipts VALUES (3, 1, 400);
 INSERT 0 1
 ```
 
-*Meanwhile the closer moves the bank to batch 2 — from now on, batch 1 is supposedly complete.*
+_Meanwhile the closer moves the bank to batch 2 — from now on, batch 1 is supposedly complete._
 
 ```transcript
 Closer> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -43,7 +43,7 @@ Closer> COMMIT;
 COMMIT
 ```
 
-*An auditor prints the report for the closed batch 1.*
+_An auditor prints the report for the closed batch 1._
 
 ```transcript
 Report> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -66,7 +66,7 @@ Report> COMMIT;
 COMMIT
 ```
 
-*Now the cashier's receipt lands — in batch 1, which the report just declared final.*
+_Now the cashier's receipt lands — in batch 1, which the report just declared final._
 
 ```transcript
 Cashier> COMMIT;
@@ -81,7 +81,7 @@ Report> SELECT receipt_no, amount FROM receipts WHERE deposit_no = 1 ORDER BY re
 (3 rows)
 ```
 
-*Rewind and replay the exact same interleaving — all three transactions SERIALIZABLE.*
+_Rewind and replay the exact same interleaving — all three transactions SERIALIZABLE._
 
 ```transcript
 Report> DELETE FROM receipts WHERE receipt_no = 3;
@@ -131,7 +131,7 @@ Report> COMMIT; -- the report itself commits fine —
 COMMIT
 ```
 
-*— because SERIALIZABLE protects it by aborting the transaction that would invalidate it: the cashier.*
+_— because SERIALIZABLE protects it by aborting the transaction that would invalidate it: the cashier._
 
 ```transcript
 Cashier> COMMIT;

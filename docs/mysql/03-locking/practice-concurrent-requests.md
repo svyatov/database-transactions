@@ -10,13 +10,13 @@ Use MySQL 8.4.11 with InnoDB, REPEATABLE READ, and `innodb_deadlock_detect=ON`. 
 
 The committed account `(id, balance)` is `(1, 100)`. B's statements run separately in autocommit.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | BEGIN; SELECT * FROM accounts WHERE id = 1 FOR UPDATE | |
-| 2 | | SELECT balance FROM accounts WHERE id = 1 |
-| 3 | | Send UPDATE accounts SET balance = balance - 10 WHERE id = 1 |
-| 4 | UPDATE accounts SET balance = 150 WHERE id = 1; COMMIT | |
-| 5 | | After the UPDATE returns, SELECT balance FROM accounts WHERE id = 1 |
+| Step | A                                                      | B                                                                   |
+| ---- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| 1    | BEGIN; SELECT * FROM accounts WHERE id = 1 FOR UPDATE  |                                                                     |
+| 2    |                                                        | SELECT balance FROM accounts WHERE id = 1                           |
+| 3    |                                                        | Send UPDATE accounts SET balance = balance - 10 WHERE id = 1        |
+| 4    | UPDATE accounts SET balance = 150 WHERE id = 1; COMMIT |                                                                     |
+| 5    |                                                        | After the UPDATE returns, SELECT balance FROM accounts WHERE id = 1 |
 
 Predict both SELECT results and whether B's UPDATE can finish before step 4. Is a transaction abort necessary? Explain the resource relationship and propose a repair if B has a response deadline.
 
@@ -41,12 +41,12 @@ Predict both SELECT results and whether B's UPDATE can finish before step 4. Is 
 
 Reset to accounts 1 and 2, each with balance 100. Each transfer must debit one account and credit the other together.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 1 | |
-| 2 | | BEGIN; UPDATE accounts SET balance = balance - 25 WHERE id = 2 |
-| 3 | Send UPDATE accounts SET balance = balance + 10 WHERE id = 2 | |
-| 4 | | Send UPDATE accounts SET balance = balance + 25 WHERE id = 1 |
+| Step | A                                                              | B                                                              |
+| ---- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1    | BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 1 |                                                                |
+| 2    |                                                                | BEGIN; UPDATE accounts SET balance = balance - 25 WHERE id = 2 |
+| 3    | Send UPDATE accounts SET balance = balance + 10 WHERE id = 2   |                                                                |
+| 4    |                                                                | Send UPDATE accounts SET balance = balance + 25 WHERE id = 1   |
 
 Predict whether each request completes, waits, or fails after each of the last two steps, and explain the relationship between the sessions. Can both transfers finish just by waiting? If you predict a failure, identify the error and required recovery. For the outcome you predict, state which transfers can commit and calculate the resulting balances. Explain what must be repeated, if anything, and how acquisition order could change the relationship.
 
@@ -76,14 +76,14 @@ bun lesson mysql/03-locking/deadlock-avoidance
 
 Reset to accounts 1 and 2 at 100. Use `innodb_rollback_on_timeout=OFF`. C's statement runs in autocommit.
 
-| Step | A | B | C |
-| --- | --- | --- | --- |
-| 1 | BEGIN; UPDATE accounts SET balance = 200 WHERE id = 1 | | |
-| 2 | | SET SESSION innodb_lock_wait_timeout = 1; BEGIN; UPDATE accounts SET balance = 125 WHERE id = 2 | |
-| 3 | | Send UPDATE accounts SET balance = 300 WHERE id = 1; wait for its response | |
-| 4 | | SELECT balance FROM accounts WHERE id = 2 | |
-| 5 | | | Send UPDATE accounts SET balance = balance + 1 WHERE id = 2 |
-| 6 | | ROLLBACK | |
+| Step | A                                                     | B                                                                                               | C                                                           |
+| ---- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1    | BEGIN; UPDATE accounts SET balance = 200 WHERE id = 1 |                                                                                                 |                                                             |
+| 2    |                                                       | SET SESSION innodb_lock_wait_timeout = 1; BEGIN; UPDATE accounts SET balance = 125 WHERE id = 2 |                                                             |
+| 3    |                                                       | Send UPDATE accounts SET balance = 300 WHERE id = 1; wait for its response                      |                                                             |
+| 4    |                                                       | SELECT balance FROM accounts WHERE id = 2                                                       |                                                             |
+| 5    |                                                       |                                                                                                 | Send UPDATE accounts SET balance = balance + 1 WHERE id = 2 |
+| 6    |                                                       | ROLLBACK                                                                                        |                                                             |
 
 Predict B's response and read, whether C can finish before step 6, and C's resulting balance afterward. Draw the request relationships. Does increasing the timeout repair a cycle here? Choose a safe response for an application that requires B's two changes together.
 

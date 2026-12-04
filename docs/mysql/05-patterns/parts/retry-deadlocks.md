@@ -8,7 +8,7 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*B holds bob. A locks alice, then wants bob — and blocks. B then wants alice: a cycle.*
+_B holds bob. A locks alice, then wants bob — and blocks. B then wants alice: a cycle._
 
 ```transcript
 A> BEGIN;
@@ -36,7 +36,7 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*Attempt 2 is a brand-new transaction. A is done — B's transfer sails through.*
+_Attempt 2 is a brand-new transaction. A is done — B's transfer sails through._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1;

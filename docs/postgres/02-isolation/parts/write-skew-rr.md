@@ -10,7 +10,7 @@ B: COMMIT ← both succeed, no conflict to detect
 A: SELECT on_call → 0 ← invariant broken
 ```
 
-*Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off.*
+_Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -32,7 +32,7 @@ B> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- "two of us —
 (1 row)
 ```
 
-*Each updates a DIFFERENT row, so there is no write-write conflict to detect.*
+_Each updates a DIFFERENT row, so there is no write-write conflict to detect._
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
@@ -54,6 +54,6 @@ A> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- nobody is on c
 (1 row)
 ```
 
-*Both transactions checked their own snapshots, but the final count is zero. SERIALIZABLE rejects this schedule; coordinating all writers with suitable explicit locks is another approach.*
+_Both transactions checked their own snapshots, but the final count is zero. SERIALIZABLE rejects this schedule; coordinating all writers with suitable explicit locks is another approach._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/write-skew-rr.yaml)</small>

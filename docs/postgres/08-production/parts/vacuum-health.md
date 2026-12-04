@@ -14,7 +14,7 @@ A> SELECT pg_stat_force_next_flush(); -- stats reach the views lazily; force it 
 (1 row)
 ```
 
-*These are statistics estimates, not an exact heap scan. The small run reports five live and three dead rows:*
+_These are statistics estimates, not an exact heap scan. The small run reports five live and three dead rows:_
 
 ```transcript
 M> SELECT relname, n_live_tup::int, n_dead_tup::int, last_vacuum IS NULL AS no_vacuum_timestamp
@@ -39,7 +39,7 @@ M> SELECT relname, n_live_tup::int, n_dead_tup::int, last_vacuum IS NOT NULL AS 
 (1 row)
 ```
 
-*Compare database xid age with the configured autovacuum freeze-launch threshold. Below it is not proof that freezing will finish in time:*
+_Compare database xid age with the configured autovacuum freeze-launch threshold. Below it is not proof that freezing will finish in time:_
 
 ```transcript
 M> SELECT age(datfrozenxid) < current_setting('autovacuum_freeze_max_age')::int AS below_freeze_threshold

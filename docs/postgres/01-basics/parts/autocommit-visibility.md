@@ -9,7 +9,7 @@ A: COMMIT
 B: SELECT → 999 ← now B sees it
 ```
 
-*No BEGIN: this successful UPDATE commits as its own transaction before the next SELECT.*
+_No BEGIN: this successful UPDATE commits as its own transaction before the next SELECT._
 
 ```transcript
 A> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -22,7 +22,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- B sees it immediately
 (1 row)
 ```
 
-*Inside an explicit transaction, A's change is invisible to B…*
+_Inside an explicit transaction, A's change is invisible to B…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -38,7 +38,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- still the old value
 (1 row)
 ```
 
-*…until A commits.*
+_…until A commits._
 
 ```transcript
 A> COMMIT;
@@ -51,7 +51,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*A failed autocommit statement does not leave the next statement in a failed transaction.*
+_A failed autocommit statement does not leave the next statement in a failed transaction._
 
 ```transcript
 A> SELECT 1 / 0;

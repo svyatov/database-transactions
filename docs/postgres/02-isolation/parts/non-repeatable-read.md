@@ -17,7 +17,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*While A's transaction is still open, B updates the row and commits.*
+_While A's transaction is still open, B updates the row and commits._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -33,7 +33,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*The plain SELECTs above did not wait for a row lock. The following UPDATE of the same row makes B wait for A's row lock; SELECT can still wait for conflicting table locks.*
+_The plain SELECTs above did not wait for a row lock. The following UPDATE of the same row makes B wait for A's row lock; SELECT can still wait for conflicting table locks._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;

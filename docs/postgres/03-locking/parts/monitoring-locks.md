@@ -15,7 +15,7 @@ A> UPDATE accounts SET balance = 200 WHERE id = 1;
 UPDATE 1
 ```
 
-*This UPDATE's inspected lock entries: table, index, assigned xid and virtual xid.*
+_This UPDATE's inspected lock entries: table, index, assigned xid and virtual xid._
 
 ```transcript
 M> SELECT l.locktype, l.relation::regclass AS relation, l.mode, l.granted
@@ -34,7 +34,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*The waiter's tell: a lock row with granted = f — it wants A's transaction id.*
+_The waiter's tell: a lock row with granted = f — it wants A's transaction id._
 
 ```transcript
 M> SELECT l.locktype, l.mode, l.granted

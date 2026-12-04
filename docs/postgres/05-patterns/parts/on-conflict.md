@@ -7,7 +7,7 @@ A: COMMIT
 B: ⏵ INSERT bob (duplicate) ← 23505 duplicate key value violates unique constraint "signups_email_key"
 ```
 
-*Same double-click, but now the table has UNIQUE (email).*
+_Same double-click, but now the table has UNIQUE (email)._
 
 ```transcript
 A> BEGIN;
@@ -17,7 +17,7 @@ A> INSERT INTO signups (email) VALUES ('bob@example.com');
 INSERT 0 1
 ```
 
-*B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction.*
+_B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction._
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -32,7 +32,7 @@ ERROR:  23505: duplicate key value violates unique constraint "signups_email_key
 
 *unique_violation — the race is now loud instead of silent.*
 
-*ON CONFLICT DO NOTHING absorbs the duplicate instead of erroring:*
+_ON CONFLICT DO NOTHING absorbs the duplicate instead of erroring:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')
@@ -40,7 +40,7 @@ B> INSERT INTO signups (email) VALUES ('bob@example.com')
 INSERT 0 0
 ```
 
-*And DO UPDATE makes it an upsert — here just to read back the existing row's id:*
+_And DO UPDATE makes it an upsert — here just to read back the existing row's id:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')

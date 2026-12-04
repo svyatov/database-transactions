@@ -8,7 +8,7 @@ A: ROLLBACK; bob's credit gone too
 B: read → alice 100, bob 50 (untouched)
 ```
 
-*A transfers 150 from alice to bob. Crediting bob works fine…*
+_A transfers 150 from alice to bob. Crediting bob works fine…_
 
 ```transcript
 A> BEGIN;
@@ -24,14 +24,14 @@ B> SELECT balance FROM accounts WHERE owner = 'bob'; -- B can't see A's uncommit
 (1 row)
 ```
 
-*…but debiting alice violates the CHECK constraint; she only has 100.*
+_…but debiting alice violates the CHECK constraint; she only has 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 150 WHERE owner = 'alice'; -- ER_CHECK_CONSTRAINT_VIOLATED
 ERROR 3819 (HY000): Check constraint 'accounts_chk_1' is violated.
 ```
 
-*A's SELECT still sees bob's successful credit. The explicit ROLLBACK below discards it.*
+_A's SELECT still sees bob's successful credit. The explicit ROLLBACK below discards it._
 
 ```transcript
 A> SELECT owner, balance FROM accounts ORDER BY id;

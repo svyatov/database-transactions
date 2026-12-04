@@ -13,7 +13,7 @@ R> BEGIN;
 Query OK
 ```
 
-*R has "begun" — but hasn't read anything. A commits a change meanwhile.*
+_R has "begun" — but hasn't read anything. A commits a change meanwhile._
 
 ```transcript
 A> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -29,7 +29,7 @@ R> COMMIT;
 Query OK
 ```
 
-*START TRANSACTION WITH CONSISTENT SNAPSHOT moves the snapshot to the start:*
+_START TRANSACTION WITH CONSISTENT SNAPSHOT moves the snapshot to the start:_
 
 ```transcript
 R> START TRANSACTION WITH CONSISTENT SNAPSHOT;
@@ -45,7 +45,7 @@ R> SELECT balance FROM accounts WHERE id = 1; -- this time the read view predate
 (1 row)
 ```
 
-*The documented nonlocking read-only optimization avoids a persistent transaction ID. This build exposes a placeholder above 2^48 for R; that numeric representation is not a public format guarantee.*
+_The documented nonlocking read-only optimization avoids a persistent transaction ID. This build exposes a placeholder above 2^48 for R; that numeric representation is not a public format guarantee._
 
 ```transcript
 A> SELECT CAST(trx_id AS UNSIGNED) > 281474976710656 AS placeholder_id FROM information_schema.innodb_trx; -- R is the only open transaction; this build reports an ID above 2^48

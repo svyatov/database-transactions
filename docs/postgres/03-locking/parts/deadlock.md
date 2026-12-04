@@ -16,7 +16,7 @@ B> SET deadlock_timeout = '50ms';
 SET
 ```
 
-*A transfers 10 from alice to bob; B transfers 25 from bob to alice.*
+_A transfers 10 from alice to bob; B transfers 25 from bob to alice._
 
 ```transcript
 A> BEGIN;
@@ -32,21 +32,21 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2; -- B locks bob
 UPDATE 1
 ```
 
-*A now needs bob's row (B has it) — it waits.*
+_A now needs bob's row (B has it) — it waits._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 2;
 ⏳ A is waiting for a lock…
 ```
 
-*B now needs alice's row (A has it). A waits for B, B waits for A: a cycle.*
+_B now needs alice's row (A has it). A waits for B, B waits for A: a cycle._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1; -- deadlock_detected — B is aborted…
 ERROR:  40P01: deadlock detected
 ```
 
-*The victim's abort frees bob's row, so A's stuck UPDATE completes.*
+_The victim's abort frees bob's row, so A's stuck UPDATE completes._
 
 ```transcript
 ⏵ A resumes:

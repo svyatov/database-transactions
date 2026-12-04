@@ -16,7 +16,7 @@ B> SET deadlock_timeout = '50ms';
 SET
 ```
 
-*The classic: A and B lock the same two rows in opposite order.*
+_The classic: A and B lock the same two rows in opposite order._
 
 ```transcript
 A> BEGIN;
@@ -47,7 +47,7 @@ B> ROLLBACK;
 ROLLBACK
 ```
 
-*No retry is executed here. After B rolls back, flush its statistics and read the counter delta:*
+_No retry is executed here. After B rolls back, flush its statistics and read the counter delta:_
 
 ```transcript
 B> SELECT pg_stat_force_next_flush();

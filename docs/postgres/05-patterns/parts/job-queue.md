@@ -12,7 +12,7 @@ B: COMMIT
 A: both jobs done
 ```
 
-*Two workers select available queued rows in id order and mark database state done. Task names are data; no email or invoice is executed.*
+_Two workers select available queued rows in id order and mark database state done. Task names are data; no email or invoice is executed._
 
 ```transcript
 A> BEGIN;
@@ -36,7 +36,7 @@ B> SELECT id, task FROM jobs WHERE state = 'queued'
 (1 row)
 ```
 
-*A marks job 1 done and commits. B explicitly rolls back; no worker process is killed.*
+_A marks job 1 done and commits. B explicitly rolls back; no worker process is killed._
 
 ```transcript
 A> UPDATE jobs SET state = 'done' WHERE id = 1;
@@ -49,7 +49,7 @@ B> ROLLBACK;
 ROLLBACK
 ```
 
-*B selects job 2 again after rollback. This checks row availability, not the number of external effects.*
+_B selects job 2 again after rollback. This checks row availability, not the number of external effects._
 
 ```transcript
 B> BEGIN;

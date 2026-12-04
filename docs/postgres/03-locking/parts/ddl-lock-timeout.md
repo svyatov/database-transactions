@@ -19,7 +19,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- the same long transaction as be
 (1 row)
 ```
 
-*Same migration — but this time it gives up after 100ms instead of camping in the queue.*
+_Same migration — but this time it gives up after 100ms instead of camping in the queue._
 
 ```transcript
 B> SET lock_timeout = '100ms';
@@ -29,7 +29,7 @@ B> ALTER TABLE accounts ADD COLUMN note text;
 ERROR:  55P03: canceling statement due to lock timeout
 ```
 
-*After B's timeout removes its request, C's read returns 100. No read during B's wait is tested.*
+_After B's timeout removes its request, C's read returns 100. No read during B's wait is tested._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -42,7 +42,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Retry the migration when it can actually get the lock — now it sails through.*
+_Retry the migration when it can actually get the lock — now it sails through._
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note text;

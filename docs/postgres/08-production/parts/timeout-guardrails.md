@@ -10,7 +10,7 @@ A> SELECT pg_sleep(2); -- query_canceled
 ERROR:  57014: canceling statement due to statement timeout
 ```
 
-*The canceled standalone statement's implicit transaction ended; the session remains usable.*
+_The canceled standalone statement's implicit transaction ended; the session remains usable._
 
 ```transcript
 A> SELECT 'still here' AS session;
@@ -20,7 +20,7 @@ A> SELECT 'still here' AS session;
 (1 row)
 ```
 
-*In an explicit transaction, statement cancellation leaves the transaction failed.*
+_In an explicit transaction, statement cancellation leaves the transaction failed._
 
 ```transcript
 A> BEGIN;
@@ -61,7 +61,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 UPDATE 1
 ```
 
-*After the transaction timeout interval, A's backend is absent:*
+_After the transaction timeout interval, A's backend is absent:_
 
 ```transcript
 M> SELECT count(*)::int AS backends FROM pg_stat_activity WHERE application_name = 'A';
@@ -74,7 +74,7 @@ A> COMMIT; -- psycopg can receive 25P04; Bun reports the closed connection
 ERROR:  ERR_POSTGRES_CONNECTION_CLOSED: Connection closed
 ```
 
-*The update from the terminated transaction is absent:*
+_The update from the terminated transaction is absent:_
 
 ```transcript
 M> SELECT balance FROM accounts WHERE id = 1;

@@ -9,7 +9,7 @@ B: ⏵ UPDATE id1 = 12 → completes
 C: C reads → 12, 19 (A's 11 already gone)
 ```
 
-*A rewrites both balances and commits. B overwrites one of them. C reads at READ UNCOMMITTED.*
+_A rewrites both balances and commits. B overwrites one of them. C reads at READ UNCOMMITTED._
 
 ```transcript
 C> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -47,7 +47,7 @@ C> SELECT id, balance FROM accounts ORDER BY id; -- 12 is B's uncommitted draft,
 (2 rows)
 ```
 
-*C never saw the committed state {11, 19}. Half of A was overwritten before C observed it. C's returned rows combine B's draft with A's committed second row. B now finishes:*
+_C never saw the committed state {11, 19}. Half of A was overwritten before C observed it. C's returned rows combine B's draft with A's committed second row. B now finishes:_
 
 ```transcript
 B> UPDATE accounts SET balance = 18 WHERE id = 2;
@@ -67,7 +67,7 @@ C> COMMIT;
 Query OK
 ```
 
-*These READ COMMITTED SELECTs exclude A's uncommitted changes, then include its commit:*
+_These READ COMMITTED SELECTs exclude A's uncommitted changes, then include its commit:_
 
 ```transcript
 C> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;

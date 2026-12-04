@@ -21,7 +21,7 @@ B> SELECT id FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- lock_not_available
 ERROR:  55P03: could not obtain lock on row in relation "accounts"
 ```
 
-*Once A is done, the same statement succeeds.*
+_Once A is done, the same statement succeeds._
 
 ```transcript
 A> COMMIT;

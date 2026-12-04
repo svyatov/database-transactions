@@ -6,13 +6,13 @@ description: Choose a protection from the business rule, participating writers, 
 
 Start with the rule and the operations that can break it. An isolation-level name alone does not choose an application protocol. These five cases form a reading guide; stock, stale edits, and staffing are worked below, while request identity and external effects lead to their existing lessons.
 
-| Business rule | Start with | Evidence and next decision |
-| --- | --- | --- |
-| Stock must not become negative | A checked single-row change | [Nonnegative stock](#nonnegative-stock) |
-| One request identity must not create two database-local operations | A unique key and a transaction | [PostgreSQL](/postgres/05-patterns/idempotency), [MySQL](/mysql/05-patterns/idempotency) |
-| A newer edit must not be silently replaced | A checked revision | [Stale edits](#stale-edits) |
-| At least one doctor must remain on call | Coordinate all writers of the cross-row rule | [On-call staffing](#at-least-one-doctor-on-call) |
-| An order and its effect intent must commit together | A database-local outbox transaction, with separate delivery responsibilities | [PostgreSQL](/postgres/06-distributed/transactional-outbox), [MySQL](/mysql/06-distributed/transactional-outbox) |
+| Business rule                                                      | Start with                                                                   | Evidence and next decision                                                                                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Stock must not become negative                                     | A checked single-row change                                                  | [Nonnegative stock](#nonnegative-stock)                                                                          |
+| One request identity must not create two database-local operations | A unique key and a transaction                                               | [PostgreSQL](/postgres/05-patterns/idempotency), [MySQL](/mysql/05-patterns/idempotency)                         |
+| A newer edit must not be silently replaced                         | A checked revision                                                           | [Stale edits](#stale-edits)                                                                                      |
+| At least one doctor must remain on call                            | Coordinate all writers of the cross-row rule                                 | [On-call staffing](#at-least-one-doctor-on-call)                                                                 |
+| An order and its effect intent must commit together                | A database-local outbox transaction, with separate delivery responsibilities | [PostgreSQL](/postgres/06-distributed/transactional-outbox), [MySQL](/mysql/06-distributed/transactional-outbox) |
 
 ## Nonnegative stock
 

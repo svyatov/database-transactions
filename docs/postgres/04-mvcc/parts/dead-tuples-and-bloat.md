@@ -8,7 +8,7 @@ A> INSERT INTO counters VALUES (1, 0) RETURNING xmin, n;
 (1 row)
 ```
 
-*Three updates to one row. Watch each one get a fresh xid — and leave a corpse.*
+_Three updates to one row. Watch each one get a fresh xid — and leave a corpse._
 
 ```transcript
 A> UPDATE counters SET n = 1 WHERE id = 1 RETURNING xmin, n;
@@ -30,7 +30,7 @@ A> UPDATE counters SET n = 3 WHERE id = 1 RETURNING xmin, n;
 (1 row)
 ```
 
-*SELECT sees one row. The page holds four tuples — a version chain, three of them dead.*
+_SELECT sees one row. The page holds four tuples — a version chain, three of them dead._
 
 ```transcript
 A> SELECT n FROM counters;
@@ -50,7 +50,7 @@ A> SELECT lp, t_xmin, t_xmax, t_ctid
 (4 rows)
 ```
 
-*The same effect at scale: 1000 rows fit in 5 pages of 8 kB.*
+_The same effect at scale: 1000 rows fit in 5 pages of 8 kB._
 
 ```transcript
 A> INSERT INTO bloat SELECT g, 'x' FROM generate_series(1, 1000) g;
@@ -63,7 +63,7 @@ A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
 (1 row)
 ```
 
-*This UPDATE of all 1000 rows grows the heap from 5 to 9 pages, not an exact doubling.*
+_This UPDATE of all 1000 rows grows the heap from 5 to 9 pages, not an exact doubling._
 
 ```transcript
 A> UPDATE bloat SET filler = 'y';
@@ -76,7 +76,7 @@ A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
 (1 row)
 ```
 
-*Now delete everything. Zero rows — and not a single byte returned.*
+_Now delete everything. Zero rows — and not a single byte returned._
 
 ```transcript
 A> DELETE FROM bloat;

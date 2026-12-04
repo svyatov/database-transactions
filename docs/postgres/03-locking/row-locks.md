@@ -15,11 +15,11 @@ Here B's ordinary SELECT returns 100 while A holds FOR UPDATE; B's UPDATE waits,
 This complete compatibility table is a [Documented contract, Table 13.3](https://www.postgresql.org/docs/18/explicit-locking.html#ROW-LOCK-COMPATIBILITY), not sixteen executed combinations. ✅ means compatible between different transactions; ⛔ means conflicting requests on the same row.
 
 | you hold ↓ / they want → | FOR KEY SHARE | FOR SHARE | FOR NO KEY UPDATE | FOR UPDATE |
-|---|---|---|---|---|
-| **FOR KEY SHARE** | ✅ | ✅ | ✅ | ⛔ |
-| **FOR SHARE** | ✅ | ✅ | ⛔ | ⛔ |
-| **FOR NO KEY UPDATE** | ✅ | ⛔ | ⛔ | ⛔ |
-| **FOR UPDATE** | ⛔ | ⛔ | ⛔ | ⛔ |
+| ------------------------ | ------------- | --------- | ----------------- | ---------- |
+| **FOR KEY SHARE**        | ✅            | ✅        | ✅                | ⛔         |
+| **FOR SHARE**            | ✅            | ✅        | ⛔                | ⛔         |
+| **FOR NO KEY UPDATE**    | ✅            | ⛔        | ⛔                | ⛔         |
+| **FOR UPDATE**           | ⛔            | ⛔        | ⛔                | ⛔         |
 
 The [row-lock contract](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS) specifies FOR UPDATE for DELETE and UPDATEs of certain key columns: currently columns with a unique index usable for a foreign key, excluding partial and expression indexes. Other UPDATEs take FOR NO KEY UPDATE. Do not treat every indexed-column update as key-changing for this rule.
 

@@ -36,16 +36,16 @@ Requirements: [Bun](https://bun.com) and [Docker](https://www.docker.com/). The 
 
 ## Curriculum
 
-| Chapter | PostgreSQL | MySQL |
-|---|---|---|
-| 1. Transactions 101: ACID, BEGIN/COMMIT/ROLLBACK, savepoints | ✅ | ✅ |
-| 2. Isolation levels & anomalies: dirty reads, non-repeatable reads, phantoms, lost updates, write skew | ✅ | ✅ |
-| 3. Locking: row locks, lock queues, NOWAIT/SKIP LOCKED, deadlocks, monitoring | ✅ | ✅ |
-| 4. MVCC internals: snapshots, bloat, VACUUM / undo logs, history length | ✅ | ✅ |
-| 5. Real-world patterns: optimistic/pessimistic locking, retries, job queues, idempotency | ✅ | ✅ |
-| 6. Transactions across services: outbox, sagas, two-phase commit | ✅ | ✅ |
-| 7. Pitfalls compendium: symptom → broken pattern → fix | ✅ | ✅ |
-| 8. Production: spotting, debugging, and monitoring transaction bugs live | ✅ | ✅ |
+| Chapter                                                                                                | PostgreSQL | MySQL |
+| ------------------------------------------------------------------------------------------------------ | ---------- | ----- |
+| 1. Transactions 101: ACID, BEGIN/COMMIT/ROLLBACK, savepoints                                           | ✅         | ✅    |
+| 2. Isolation levels & anomalies: dirty reads, non-repeatable reads, phantoms, lost updates, write skew | ✅         | ✅    |
+| 3. Locking: row locks, lock queues, NOWAIT/SKIP LOCKED, deadlocks, monitoring                          | ✅         | ✅    |
+| 4. MVCC internals: snapshots, bloat, VACUUM / undo logs, history length                                | ✅         | ✅    |
+| 5. Real-world patterns: optimistic/pessimistic locking, retries, job queues, idempotency               | ✅         | ✅    |
+| 6. Transactions across services: outbox, sagas, two-phase commit                                       | ✅         | ✅    |
+| 7. Pitfalls compendium: symptom → broken pattern → fix                                                 | ✅         | ✅    |
+| 8. Production: spotting, debugging, and monitoring transaction bugs live                               | ✅         | ✅    |
 
 Shared YAML Scenarios are checked through a **second, independent pair of drivers**, psycopg and PyMySQL. TypeScript client-code Scenarios have no Python parity. Agreement supports the checked outcomes, not all prose or all driver behavior. Accepted connection-error variants are stated explicitly.
 
@@ -58,16 +58,16 @@ uv sync --directory python && uv run --directory python pytest   # the same clai
 - `scenarios/<db>/` — one **YAML file per demo**: named sessions (dedicated database
   connections), an ordered list of SQL steps interleaving them, and the expected outcome
   of each step, including "this query MUST block now", verified via live lock-wait
-  monitoring. A handful of scenarios whose *client code* is the lesson (retry loops,
+  monitoring. A handful of scenarios whose _client code_ is the lesson (retry loops,
   LISTEN/NOTIFY) stay as TypeScript.
 - `harness/` — ~800 lines that make the above work: `loader.ts` interprets the YAML,
   everything database-specific sits side by side in `harness/dialect.ts`. Deliberately
   small and readable; it's part of the learning material.
 - `python/` — the cross-driver check: a second thin harness (psycopg + PyMySQL) that
-  pytest runs in CI against the *same* YAML scenarios. Transcripts come only from the
+  pytest runs in CI against the _same_ YAML scenarios. Transcripts come only from the
   TypeScript harness; this one exists purely to re-verify the claims.
 - `docs/<db>/` — the VitePress site, one track per database. Lesson pages show plain SQL:
-  the *generated transcripts* (color-coded per session), nothing is duplicated by hand.
+  the _generated transcripts_ (color-coded per session), nothing is duplicated by hand.
 
 ## Questions and feedback
 

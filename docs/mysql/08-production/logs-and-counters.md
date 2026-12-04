@@ -12,12 +12,12 @@ The counter is useful within an enabled collection interval, with restart and re
 
 The [MySQL metrics manual](https://dev.mysql.com/doc/refman/8.4/en/innodb-information-schema-metrics-table.html#innodb-information-schema-metrics-table-counters) states: "Counter status is not persistent." Check available names, `STATUS`, enablement, and collection/reset times. Rates require successive samples in a comparable interval.
 
-| Counter | Interpretation | Evidence boundary |
-|---|---|---|
-| `lock_deadlocks` | Detected deadlocks during collection | The schedule above asserts a delta, not log retention |
-| `lock_timeouts` | InnoDB row-lock timeouts during collection | [Chapter 3](/mysql/03-locking/nowait-skip-locked) asserts `1205`, not this counter's delta |
-| `trx_rseg_history_len` | History-list length, not bytes or a diagnosis | [History list health](/mysql/08-production/history-list-health) asserts a lower bound |
-| `lock_row_lock_waits` / `lock_row_lock_time` | Row-lock wait count / accumulated time | Documented metric names; [lock queues](/mysql/03-locking/lock-queues) demonstrate waits, not these counters |
+| Counter                                      | Interpretation                                | Evidence boundary                                                                                           |
+| -------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `lock_deadlocks`                             | Detected deadlocks during collection          | The schedule above asserts a delta, not log retention                                                       |
+| `lock_timeouts`                              | InnoDB row-lock timeouts during collection    | [Chapter 3](/mysql/03-locking/nowait-skip-locked) asserts `1205`, not this counter's delta                  |
+| `trx_rseg_history_len`                       | History-list length, not bytes or a diagnosis | [History list health](/mysql/08-production/history-list-health) asserts a lower bound                       |
+| `lock_row_lock_waits` / `lock_row_lock_time` | Row-lock wait count / accumulated time        | Documented metric names; [lock queues](/mysql/03-locking/lock-queues) demonstrate waits, not these counters |
 
 ## The logs worth having
 

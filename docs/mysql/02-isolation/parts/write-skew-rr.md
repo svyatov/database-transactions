@@ -18,7 +18,7 @@ B> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 Query OK
 ```
 
-*Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off.*
+_Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off._
 
 ```transcript
 A> BEGIN;
@@ -40,7 +40,7 @@ B> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- "two of us; safe fo
 (1 row)
 ```
 
-*Each updates a DIFFERENT row, so there is no write-write conflict to detect.*
+_Each updates a DIFFERENT row, so there is no write-write conflict to detect._
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
@@ -62,6 +62,6 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- nobody is on call; 
 (1 row)
 ```
 
-*Each transaction was internally consistent; together they broke the rule. SERIALIZABLE or suitable coordination by all relevant writers can protect it; the next Scenario executes the SERIALIZABLE schedule.*
+_Each transaction was internally consistent; together they broke the rule. SERIALIZABLE or suitable coordination by all relevant writers can protect it; the next Scenario executes the SERIALIZABLE schedule._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/write-skew-rr.yaml)</small>

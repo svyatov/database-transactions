@@ -10,16 +10,16 @@ Use MySQL 8.4.11 with InnoDB tables and deadlock detection enabled. Work on pape
 
 Set both sessions to REPEATABLE READ before BEGIN. Their count queries are ordinary SELECTs. Here is the schedule up to the commit attempts:
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | Set REPEATABLE READ; BEGIN | |
-| 2 | | Set REPEATABLE READ; BEGIN |
-| 3 | `SELECT count(*) AS on_call FROM doctors WHERE on_call` | |
-| 4 | | The same count SELECT |
-| 5 | `UPDATE doctors SET on_call = false WHERE name = 'alice'` | |
-| 6 | | `UPDATE doctors SET on_call = false WHERE name = 'bob'` |
-| 7 | Attempt COMMIT | |
-| 8 | | Attempt COMMIT |
+| Step | A                                                         | B                                                       |
+| ---- | --------------------------------------------------------- | ------------------------------------------------------- |
+| 1    | Set REPEATABLE READ; BEGIN                                |                                                         |
+| 2    |                                                           | Set REPEATABLE READ; BEGIN                              |
+| 3    | `SELECT count(*) AS on_call FROM doctors WHERE on_call`   |                                                         |
+| 4    |                                                           | The same count SELECT                                   |
+| 5    | `UPDATE doctors SET on_call = false WHERE name = 'alice'` |                                                         |
+| 6    |                                                           | `UPDATE doctors SET on_call = false WHERE name = 'bob'` |
+| 7    | Attempt COMMIT                                            |                                                         |
+| 8    |                                                           | Attempt COMMIT                                          |
 
 Predict both counts, whether either UPDATE waits for the other, both commit responses, and the committed on-call count afterward. Explain whether writing different primary-key rows is enough to preserve the rule. Choose a repair that covers all participating writers and state what its application must do on conflict.
 

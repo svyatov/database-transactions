@@ -8,7 +8,7 @@ M: pg_terminate_backend(A)
 B: ⏵ UPDATE balance = 300 → completes
 ```
 
-*A updates a row and then… goes to lunch. The transaction stays open.*
+_A updates a row and then… goes to lunch. The transaction stays open._
 
 ```transcript
 A> BEGIN;
@@ -24,7 +24,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*Someone pages you: 'updates are hanging'. This is the query you paste:*
+_Someone pages you: 'updates are hanging'. This is the query you paste:_
 
 ```transcript
 M> SELECT waiter.application_name AS waiter,
@@ -42,7 +42,7 @@ M> SELECT waiter.application_name AS waiter,
 (1 row)
 ```
 
-*M has permission to signal A. A true return means the signal was sent, not that termination has finished:*
+_M has permission to signal A. A true return means the signal was sent, not that termination has finished:_
 
 ```transcript
 M> SELECT pg_terminate_backend(pid) AS terminated
@@ -53,7 +53,7 @@ M> SELECT pg_terminate_backend(pid) AS terminated
 (1 row)
 ```
 
-*A's transaction dies and rolls back; B gets the lock and finishes at last.*
+_A's transaction dies and rolls back; B gets the lock and finishes at last._
 
 ```transcript
 ⏵ B resumes:

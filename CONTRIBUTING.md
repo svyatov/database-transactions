@@ -29,20 +29,20 @@ uv sync --directory python    # optional: the cross-driver check
    match), `affected:`, `error:` on `<session>.fails:` steps; a statement that must block
    gets `blocks: p1`, resolved later by `- success: p1` or `- failure: p1`. Teaching
    remarks go in `comment:` (rendered as `-- …` in the transcript) and `note:` steps.
-   Scenarios whose *client-side code* is the lesson (retry loops, listeners) may instead
+   Scenarios whose _client-side code_ is the lesson (retry loops, listeners) may instead
    be TypeScript files default-exporting `scenario({...})` — see
    `scenarios/postgres/05-patterns/retry-serialization-failures.ts`.
 2. **Keep transcripts deterministic**: database-relevant CI regenerates them and fails on any diff:
    - `ORDER BY` on every multi-row SELECT; no timestamps, durations, or raw pids/oids
-     in output (xid and pid *columns* are normalized automatically; an id inside SQL
+     in output (xid and pid _columns_ are normalized automatically; an id inside SQL
      text is not — on PostgreSQL filter `pg_stat_activity` by `application_name`; on
      MySQL select id columns like `waiting_pid` and expect `"$pid(A)"`).
    - Nondeterministic waits go in `- sleep: <ms>` steps — invisible to transcripts.
    - Run `bun run gen` twice — the second run must produce no diff.
-   There is no porting step: pytest re-runs the same YAML through a second, independent
-   pair of drivers (psycopg + PyMySQL) automatically.
+     There is no porting step: pytest re-runs the same YAML through a second, independent
+     pair of drivers (psycopg + PyMySQL) automatically.
 3. **Write the lesson page** in `docs/<db>/<NN-chapter>/<slug>.md`: prose plus the
-   transcript include — the transcript *is* the code readers see (plain SQL, one color
+   transcript include — the transcript _is_ the code readers see (plain SQL, one color
    per session):
 
    ```md
@@ -60,9 +60,9 @@ A chapter 7 Scenario can examine a failure boundary of a chapter 5 recipe. `queu
 
 Three moves build one:
 
-1. Author the chapter 7 scenario so it runs the pattern's *own* SQL — copied from the chapter 5
+1. Author the chapter 7 scenario so it runs the pattern's _own_ SQL — copied from the chapter 5
    scenario, not paraphrased — and measures the failure that SQL produces at volume. Copying the
-   taught statements is what makes the scenario a proof of *that* pattern rather than a lookalike.
+   taught statements is what makes the scenario a proof of _that_ pattern rather than a lookalike.
 2. Link forward from the pattern lesson, at the sentence where it already warns about this
    failure (job-queue's "the transaction is the lease"). Nothing else in chapter 5 changes.
 3. Add a compendium entry that composes the two halves already indexed separately — for
@@ -85,7 +85,7 @@ bun run docs:build                    # site builds, every link's target page ex
 
 Serialize these database commands. Python checks shared YAML only; TypeScript client code has no Python parity. CI's path filter can skip database execution for prose-only changes. Semantic claim assessment, assertion execution, driver agreement, artifact stability, and rendered-reader QA must be reported separately.
 
-`docs:build` only checks that a link's *page* exists — it strips the `#fragment` first, so a
+`docs:build` only checks that a link's _page_ exists — it strips the `#fragment` first, so a
 stale heading slug sails through. `docs:anchors` is what catches that.
 
 For an audit handoff with source-line citations, add a `docs/audits/*.references.json`

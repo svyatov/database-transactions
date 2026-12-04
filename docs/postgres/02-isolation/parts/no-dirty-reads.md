@@ -14,7 +14,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 UPDATE 1
 ```
 
-*The SQL standard permits dirty reads at READ UNCOMMITTED; PostgreSQL maps that request to READ COMMITTED behavior.*
+_The SQL standard permits dirty reads at READ UNCOMMITTED; PostgreSQL maps that request to READ COMMITTED behavior._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ UNCOMMITTED;

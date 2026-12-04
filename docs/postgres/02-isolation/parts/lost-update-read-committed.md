@@ -10,7 +10,7 @@ B: COMMIT
 A: SELECT balance → 110 — one deposit gone
 ```
 
-*Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back.*
+_Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -38,7 +38,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B computed 100 + 10 from its stale read. Nothing stops the write — A's transaction is long gone.*
+_B computed 100 + 10 from its stale read. Nothing stops the write — A's transaction is long gone._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -54,6 +54,6 @@ A> SELECT balance FROM accounts WHERE id = 1; -- two +10 deposits, but only one 
 (1 row)
 ```
 
-*A's deposit vanished without any error. Fixes: atomic UPDATE, SELECT FOR UPDATE, or REPEATABLE READ — see the lesson.*
+_A's deposit vanished without any error. Fixes: atomic UPDATE, SELECT FOR UPDATE, or REPEATABLE READ — see the lesson._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/lost-update-read-committed.yaml)</small>

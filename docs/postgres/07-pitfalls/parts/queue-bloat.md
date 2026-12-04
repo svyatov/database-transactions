@@ -19,7 +19,7 @@ B: 2201 → 1200, reclaimed
 B: heap file still 17 pages
 ```
 
-*A is a worker that claims a job and then hangs: the connection stays open and the transaction never commits. This is the queue's own flavor of "idle in transaction."*
+_A is a worker that claims a job and then hangs: the connection stays open and the transaction never commits. This is the queue's own flavor of "idle in transaction."_
 
 ```transcript
 A> BEGIN;
@@ -41,7 +41,7 @@ B> SELECT backend_xid IS NOT NULL AS has_xid
 (1 row)
 ```
 
-*The queue is 1200 rows in 9 pages, and it keeps humming while A sits there. B is a worker using the chapter 5 selection predicate and completion update. B skips A's locked job 1 and claims job 2.*
+_The queue is 1200 rows in 9 pages, and it keeps humming while A sits there. B is a worker using the chapter 5 selection predicate and completion update. B skips A's locked job 1 and claims job 2._
 
 ```transcript
 B> SELECT (pg_relation_size('jobs') / 8192)::int AS pages;
@@ -67,7 +67,7 @@ B> COMMIT;
 COMMIT
 ```
 
-*B runs the same selection and completion body a thousand more times. drain(n) commits each cycle, so CALL runs outside a transaction block. Task names are data: no email is sent in this Scenario.*
+_B runs the same selection and completion body a thousand more times. drain(n) commits each cycle, so CALL runs outside a transaction block. Task names are data: no email is sent in this Scenario._
 
 ```transcript
 B> CALL drain(250); -- 250 more claim/complete cycles
@@ -98,7 +98,7 @@ B> SELECT count(*)::int AS jobs,
 (1 row)
 ```
 
-*There are 1200 current rows and 1001 additional occupied tuple slots. † The horizon explanation is an inference from PostgreSQL 18's old-transaction vacuum guidance, linked in the lesson. READ COMMITTED does not give A a transaction-wide RR snapshot or access to every old version.*
+_There are 1200 current rows and 1001 additional occupied tuple slots. † The horizon explanation is an inference from PostgreSQL 18's old-transaction vacuum guidance, linked in the lesson. READ COMMITTED does not give A a transaction-wide RR snapshot or access to every old version._
 
 ```transcript
 B> SELECT count(*)::int AS occupied
@@ -114,7 +114,7 @@ B> VACUUM jobs;
 VACUUM
 ```
 
-*VACUUM completed, but the occupied line-pointer count did not fall. This measurement does not prove that VACUUM did no other maintenance.*
+_VACUUM completed, but the occupied line-pointer count did not fall. This measurement does not prove that VACUUM did no other maintenance._
 
 ```transcript
 B> SELECT count(*)::int AS occupied
@@ -130,7 +130,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*After A commits, a second VACUUM reduces occupied tuple slots to 1200. Commit alone does not perform that cleanup.*
+_After A commits, a second VACUUM reduces occupied tuple slots to 1200. Commit alone does not perform that cleanup._
 
 ```transcript
 B> VACUUM jobs;
@@ -146,7 +146,7 @@ B> SELECT count(*)::int AS occupied
 (1 row)
 ```
 
-*The heap file stays at 17 pages in this run. Ordinary VACUUM can truncate entirely empty trailing pages under suitable locking conditions, but does not compact live rows. VACUUM FULL and other table rewrites are separate operations, not executed here. File size alone does not measure reusable space.*
+_The heap file stays at 17 pages in this run. Ordinary VACUUM can truncate entirely empty trailing pages under suitable locking conditions, but does not compact live rows. VACUUM FULL and other table rewrites are separate operations, not executed here. File size alone does not measure reusable space._
 
 ```transcript
 B> SELECT (pg_relation_size('jobs') / 8192)::int AS pages;

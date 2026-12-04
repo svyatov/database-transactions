@@ -12,13 +12,13 @@ These seven are reproduced here, not an exhaustive error list. Statement timeout
 
 Read across a row for related symptoms, then follow the page for operation and configuration limits. The SQL snippets are schedule excerpts; their linked full Scenarios contain setup and assertions.
 
-| What happened | PostgreSQL | MySQL |
-|---|---|---|
-| Two transactions locked each other in a cycle | [`40P01`](/errors/40P01) deadlock detected | [`1213`](/errors/1213) Deadlock found |
-| A statement waited too long for a row lock | [`55P03`](/errors/55P03) lock timeout | [`1205`](/errors/1205) lock wait timeout |
-| A `NOWAIT` request refused to queue for a lock | [`55P03`](/errors/55P03) (same code) | [`3572`](/errors/3572) statement aborted |
+| What happened                                                                | PostgreSQL                                     | MySQL                                                                      |
+| ---------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
+| Two transactions locked each other in a cycle                                | [`40P01`](/errors/40P01) deadlock detected     | [`1213`](/errors/1213) Deadlock found                                      |
+| A statement waited too long for a row lock                                   | [`55P03`](/errors/55P03) lock timeout          | [`1205`](/errors/1205) lock wait timeout                                   |
+| A `NOWAIT` request refused to queue for a lock                               | [`55P03`](/errors/55P03) (same code)           | [`3572`](/errors/3572) statement aborted                                   |
 | A post-snapshot target change or serialization dependency rejects an attempt | [`40001`](/errors/40001) serialization failure | no identical snapshot rule; [`1213`](/errors/1213) also has SQLSTATE 40001 |
-| A statement ran past its time limit | [`57014`](/errors/57014) statement timeout | none; `max_execution_time`, not in the proven set |
+| A statement ran past its time limit                                          | [`57014`](/errors/57014) statement timeout     | none; `max_execution_time`, not in the proven set                          |
 
 InnoDB SERIALIZABLE locking is not PostgreSQL's snapshot/SSI conflict rule. Waits can succeed or fail, so this comparison does not predict a MySQL error for every PostgreSQL 40001 schedule. MySQL's SELECT-limit error 3024 is documented but not emitted here; the timeout Scenario asserts SLEEP interruption. Recovery of a failed PostgreSQL BEGIN block differs from InnoDB statement rollback and configuration-dependent timeout rollback.
 
