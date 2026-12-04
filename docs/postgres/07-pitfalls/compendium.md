@@ -50,7 +50,7 @@ transaction and all writers using the protocol. External charges need their own 
 ## 4. An invariant across rows breaks with no error
 
 **Broken:** "at least one doctor on call" checked per-transaction; two transactions
-update *different* rows: the shown REPEATABLE READ schedule breaks the rule.
+update _different_ rows: the shown REPEATABLE READ schedule breaks the rule.
 **Fix:** SERIALIZABLE with bounded complete-transaction retries, or a shared locking
 protocol used by every relevant writer. Retry can fail; a lock on only each writer's
 different row does not coordinate the rule. General isolation guarantees and their

@@ -13,7 +13,7 @@ A: COMMIT (releases A)
 B: ⏵ SELECT … FOR UPDATE → completes
 ```
 
-*Two FOR SHARE locks on the same row coexist happily…*
+_Two FOR SHARE locks on the same row coexist happily…_
 
 ```transcript
 A> BEGIN;
@@ -38,7 +38,7 @@ B> COMMIT;
 COMMIT
 ```
 
-*…but FOR SHARE still blocks a plain UPDATE (which takes FOR NO KEY UPDATE).*
+_…but FOR SHARE still blocks a plain UPDATE (which takes FOR NO KEY UPDATE)._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -51,7 +51,7 @@ COMMIT
 UPDATE 1
 ```
 
-*The weakest lock, FOR KEY SHARE, even coexists with a running UPDATE…*
+_The weakest lock, FOR KEY SHARE, even coexists with a running UPDATE…_
 
 ```transcript
 A> BEGIN;
@@ -67,7 +67,7 @@ B> SELECT id FROM accounts WHERE id = 1 FOR KEY SHARE;
 (1 row)
 ```
 
-*…while the strongest, FOR UPDATE, has to wait for it.*
+_…while the strongest, FOR UPDATE, has to wait for it._
 
 ```transcript
 B> SELECT id FROM accounts WHERE id = 1 FOR UPDATE;

@@ -19,7 +19,7 @@ A> SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
 (1 row)
 ```
 
-*B's consistent SELECT does not request a record lock and completes while A holds its lock.*
+_B's consistent SELECT does not request a record lock and completes while A holds its lock._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1;
@@ -29,7 +29,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Writing to it is another story: B's UPDATE must wait for A.*
+_Writing to it is another story: B's UPDATE must wait for A._
 
 ```transcript
 B> UPDATE accounts SET balance = balance - 10 WHERE id = 1;

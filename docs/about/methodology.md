@@ -6,7 +6,7 @@ The demonstrations use Transcripts of real sessions. Reference-only topics use o
 
 It was built because learning this topic usually means piecing it together yourself: an
 article here, a conference talk there, the official manual open in a third tab to check which
-parts apply to *your* database and version. This site is an attempt to put the whole picture
+parts apply to _your_ database and version. This site is an attempt to put the whole picture
 in one place with three distinct kinds of support:
 
 - **Demonstrated behavior**: a Scenario executes and asserts a result. Fields omitted from a subset `expect:` assertion are observations, not separately checked guarantees.
@@ -33,17 +33,17 @@ This syntax example shows a row assertion; its complete setup and preceding sche
 
 Reading the scenarios is easy once you know the four verbs:
 
-| Step | Meaning |
-|---|---|
-| `A: SQL` | session A runs a statement; the scenario fails if it errors (add `expect:` to assert the rows it returns) |
-| `A.fails: SQL` | the statement **must** error, with the exact `error:` code (SQLSTATE on PostgreSQL, errno on MySQL) |
-| `blocks: p1` | the statement **must** block on a lock, verified live via the database's lock-wait views |
-| `success: p1` / `failure: p1` | the blocked statement must later complete / must later fail |
+| Step                          | Meaning                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `A: SQL`                      | session A runs a statement; the scenario fails if it errors (add `expect:` to assert the rows it returns) |
+| `A.fails: SQL`                | the statement **must** error, with the exact `error:` code (SQLSTATE on PostgreSQL, errno on MySQL)       |
+| `blocks: p1`                  | the statement **must** block on a lock, verified live via the database's lock-wait views                  |
+| `success: p1` / `failure: p1` | the blocked statement must later complete / must later fail                                               |
 
 A handful of scenarios stay TypeScript instead of YAML, like the
 [`40001` retry helper](/postgres/05-patterns/retrying-serialization-failures) and the
 [LISTEN/NOTIFY listener](/postgres/06-distributed/listen-notify), because there the
-client-side code *is* the lesson.
+client-side code _is_ the lesson.
 
 Even "this query blocks now" is a verified claim: the harness polls the server
 (`pg_stat_activity` on PostgreSQL, `performance_schema.data_locks` on MySQL) until the

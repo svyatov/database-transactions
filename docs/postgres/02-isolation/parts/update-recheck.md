@@ -16,14 +16,14 @@ A> UPDATE items SET value = value * 2 WHERE id = 1; -- row 1: 10 → 20, uncommi
 UPDATE 1
 ```
 
-*B targets WHERE value = 10. In B's snapshot row 1 still qualifies — but it's locked by A, so B waits.*
+_B targets WHERE value = 10. In B's snapshot row 1 still qualifies — but it's locked by A, so B waits._
 
 ```transcript
 B> UPDATE items SET value = 99 WHERE value = 10;
 ⏳ B is waiting for a lock…
 ```
 
-*A commits. B wakes up and re-checks the row it waited for — against the NEW version, where value is 20.*
+_A commits. B wakes up and re-checks the row it waited for — against the NEW version, where value is 20._
 
 ```transcript
 A> COMMIT;
@@ -33,7 +33,7 @@ COMMIT
 UPDATE 0
 ```
 
-*UPDATE 0 — the row slipped away.*
+_UPDATE 0 — the row slipped away._
 
 ```transcript
 B> SELECT id, value FROM items ORDER BY id;

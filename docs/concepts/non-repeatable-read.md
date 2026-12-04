@@ -4,7 +4,7 @@ description: A non-repeatable read is reading the same row twice inside one tran
 
 # Non-repeatable read
 
-A *non-repeatable read* is reading the same row twice inside one transaction and getting
+A _non-repeatable read_ is reading the same row twice inside one transaction and getting
 different data, because another transaction committed a change in between. Nothing you read
 was uncommitted (every value was real), yet your transaction can no longer trust its own
 earlier reads.
@@ -24,7 +24,7 @@ Formally P2. At READ COMMITTED, plain consistent SELECTs use new statement snaps
 
 ## Read skew
 
-Non-repeatable reads have a nastier multi-row cousin, *read skew* (formally Adya's
+Non-repeatable reads have a nastier multi-row cousin, _read skew_ (formally Adya's
 G-single): read row 1, let someone move money to row 2, read row 2. Every row you saw was
 committed and correct, yet the combination existed at no point in time:
 
@@ -39,19 +39,19 @@ An application that combines these reads as one simultaneous total can compute a
 
 ## Who prevents it
 
-| Level | SQL standard | PostgreSQL | MySQL (InnoDB) |
-|---|---|---|---|
-| READ COMMITTED | permitted | **happens** ([proof](/postgres/02-isolation/read-committed#non-repeatable-reads)) | **happens** ([proof](/mysql/02-isolation/read-committed#non-repeatable-reads)) |
-| REPEATABLE READ | prevented | prevented ([proof](/postgres/02-isolation/repeatable-read#one-snapshot-no-phantoms)) | prevented for plain SELECTs ([proof](/mysql/02-isolation/repeatable-read#one-snapshot-no-phantoms)); UPDATE/DELETE are [current reads](/mysql/02-isolation/repeatable-read#current-reads-punch-holes-in-the-snapshot) that bypass the snapshot |
-| SERIALIZABLE | prevented | prevented | prevented |
+| Level           | SQL standard | PostgreSQL                                                                           | MySQL (InnoDB)                                                                                                                                                                                                                                 |
+| --------------- | ------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| READ COMMITTED  | permitted    | **happens** ([proof](/postgres/02-isolation/read-committed#non-repeatable-reads))    | **happens** ([proof](/mysql/02-isolation/read-committed#non-repeatable-reads))                                                                                                                                                                 |
+| REPEATABLE READ | prevented    | prevented ([proof](/postgres/02-isolation/repeatable-read#one-snapshot-no-phantoms)) | prevented for plain SELECTs ([proof](/mysql/02-isolation/repeatable-read#one-snapshot-no-phantoms)); UPDATE/DELETE are [current reads](/mysql/02-isolation/repeatable-read#current-reads-punch-holes-in-the-snapshot) that bypass the snapshot |
+| SERIALIZABLE    | prevented    | prevented                                                                            | prevented                                                                                                                                                                                                                                      |
 
 The stable-read contract excludes later concurrent commits in one REPEATABLE READ transaction. PostgreSQL establishes its snapshot at the first non-control statement; InnoDB at the first consistent read. Own writes remain visible in both. SERIALIZABLE exclusions in the table are documented/derived support, not extra executions; InnoDB's explicit-transaction and autocommit distinction matters. See the [level contracts](/concepts/isolation-levels) and [marked catalog derivations](/concepts/anomalies-by-engine).
 
 ## Related anomalies
 
-- [Phantom read](/concepts/phantom-read), the same effect on a *set* of rows: the rows you
+- [Phantom read](/concepts/phantom-read), the same effect on a _set_ of rows: the rows you
   saw don't change, but new ones appear.
-- [Lost update](/concepts/lost-update): what happens when you *write back* through a stale
+- [Lost update](/concepts/lost-update): what happens when you _write back_ through a stale
   read instead of merely looking at it.
 
 ## See it happen

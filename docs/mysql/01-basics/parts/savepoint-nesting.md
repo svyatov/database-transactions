@@ -30,7 +30,7 @@ A> ROLLBACK TO SAVEPOINT inner_sp; -- SAVEPOINT inner_sp does not exist; destroy
 ERROR 1305 (42000): SAVEPOINT inner_sp does not exist
 ```
 
-*RELEASE keeps the work done after the savepoint, but you can no longer rewind to it.*
+_RELEASE keeps the work done after the savepoint, but you can no longer rewind to it._
 
 ```transcript
 A> INSERT INTO steps VALUES (4);

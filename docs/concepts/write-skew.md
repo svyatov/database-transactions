@@ -4,8 +4,8 @@ description: "The demonstrated on-call write skew, SERIALIZABLE writer participa
 
 # Write skew
 
-*Write skew* is the anomaly with no smoking gun: two transactions each *read* an invariant,
-each *write* to a *different* row, and both commit. No write-write conflict ever happens.
+_Write skew_ is the anomaly with no smoking gun: two transactions each _read_ an invariant,
+each _write_ to a _different_ row, and both commit. No write-write conflict ever happens.
 The rows they touched don't overlap, and the invariant both of them checked is broken
 anyway.
 
@@ -27,15 +27,15 @@ Bob: COMMIT ← both committed; nobody is on call
 The linked on-call schedule is classified G2-item. No separate predicate G2 schedule is executed here. Snapshot-based REPEATABLE READ can't
 catch it: each transaction's snapshot really did contain another doctor, each UPDATE touched
 a different row, so there is nothing for a write-conflict check to object to. The decision
-each transaction made was invalidated by the *other's write*: a read-write dependency, not a
+each transaction made was invalidated by the _other's write_: a read-write dependency, not a
 write-write one.
 
 ## Who prevents it
 
-| Level | SQL standard | PostgreSQL | MySQL (InnoDB) |
-|---|---|---|---|
-| REPEATABLE READ | *(not addressed)* | **happens** ([proof](/postgres/02-isolation/serializable#why-repeatable-read-isn-t-enough-write-skew)) | **happens** ([proof](/mysql/02-isolation/serializable#write-skew-at-repeatable-read)) |
-| SERIALIZABLE | serial equivalence | D: B's `40001` at COMMIT in [this schedule](/postgres/02-isolation/serializable#the-same-interleaving-serializable) | D: B's `1213` with detection enabled in [this schedule](/mysql/02-isolation/serializable#serializable-stops-it-with-locks) |
+| Level           | SQL standard       | PostgreSQL                                                                                                          | MySQL (InnoDB)                                                                                                             |
+| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| REPEATABLE READ | _(not addressed)_  | **happens** ([proof](/postgres/02-isolation/serializable#why-repeatable-read-isn-t-enough-write-skew))              | **happens** ([proof](/mysql/02-isolation/serializable#write-skew-at-repeatable-read))                                      |
+| SERIALIZABLE    | serial equivalence | D: B's `40001` at COMMIT in [this schedule](/postgres/02-isolation/serializable#the-same-interleaving-serializable) | D: B's `1213` with detection enabled in [this schedule](/mysql/02-isolation/serializable#serializable-stops-it-with-locks) |
 
 The existing timeline is illustrative. The linked PostgreSQL schedule observes B's 40001 at COMMIT; SSI can also reject earlier, and write/table locks still exist. InnoDB's explicit SERIALIZABLE transaction retains shared read locks and the shown enabled detector rejects B with 1213. Standalone autocommit SELECT is an exception. Neither victim nor instantaneous detection nor eventual retry success is universal.
 
@@ -44,7 +44,7 @@ The existing timeline is illustrative. The linked PostgreSQL schedule observes B
 ## Related anomalies
 
 - [Lost update](/concepts/lost-update), the single-row special case: there the two writes
-  *do* overlap, which is why weaker mechanisms can catch it.
+  _do_ overlap, which is why weaker mechanisms can catch it.
 - [Read-only anomaly](/concepts/isolation-anomalies#the-read-only-anomaly), write skew's
   strangest consequence: even a transaction that writes nothing can observe an impossible
   state.

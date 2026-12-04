@@ -9,7 +9,7 @@ B: ⏵ ALTER TABLE … ADD COLUMN → completes
 C: ⏵ SELECT — just a read! → completes
 ```
 
-*A reads accounts inside an explicit transaction and retains its table lock.*
+_A reads accounts inside an explicit transaction and retains its table lock._
 
 ```transcript
 A> BEGIN;
@@ -22,14 +22,14 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*The migration needs ACCESS EXCLUSIVE, so it waits for A. Expected. But now —*
+_The migration needs ACCESS EXCLUSIVE, so it waits for A. Expected. But now —_
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note text;
 ⏳ B is waiting for a lock…
 ```
 
-*C's new SELECT now waits behind the queued ALTER request.*
+_C's new SELECT now waits behind the queued ALTER request._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -47,7 +47,7 @@ M> SELECT waiter.application_name AS waiter, blocker.application_name AS blocker
 (2 rows)
 ```
 
-*A commits; B's standalone ALTER and C's read then complete.*
+_A commits; B's standalone ALTER and C's read then complete._
 
 ```transcript
 A> COMMIT;

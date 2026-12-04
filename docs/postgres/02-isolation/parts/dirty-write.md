@@ -11,7 +11,7 @@ B: COMMIT
 A: SELECT → 12, 22 ← both final prices are B's
 ```
 
-*Both batch jobs update the same two rows. A dirty write would overwrite a row before its previous writer commits or rolls back; the wait below prevents that overwrite in this schedule.*
+_Both batch jobs update the same two rows. A dirty write would overwrite a row before its previous writer commits or rolls back; the wait below prevents that overwrite in this schedule._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -24,7 +24,7 @@ A> UPDATE items SET price = 11 WHERE id = 1;
 UPDATE 1
 ```
 
-*B wants the same row. Even at READ COMMITTED it must wait for A's lock.*
+_B wants the same row. Even at READ COMMITTED it must wait for A's lock._
 
 ```transcript
 B> UPDATE items SET price = 12 WHERE id = 1;

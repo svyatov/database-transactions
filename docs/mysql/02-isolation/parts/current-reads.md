@@ -23,7 +23,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- snapshot taken
 (1 row)
 ```
 
-*B commits a change. A keeps READING its stale snapshot…*
+_B commits a change. A keeps READING its stale snapshot…_
 
 ```transcript
 B> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -36,7 +36,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*…but A's UPDATE is a current read: it computes from B's committed 150, not from the snapshot's 100.*
+_…but A's UPDATE is a current read: it computes from B's committed 150, not from the snapshot's 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 50 WHERE id = 1;
@@ -52,9 +52,9 @@ A> COMMIT;
 Query OK
 ```
 
-*A's own write is visible to its later consistent SELECT. The PostgreSQL comparison is in its concurrent-update lesson.*
+_A's own write is visible to its later consistent SELECT. The PostgreSQL comparison is in its concurrent-update lesson._
 
-*If the competing write is NOT yet committed, A first waits on the row lock…*
+_If the competing write is NOT yet committed, A first waits on the row lock…_
 
 ```transcript
 A> BEGIN;
@@ -76,7 +76,7 @@ A> UPDATE accounts SET balance = balance + 50 WHERE id = 1;
 ⏳ A is waiting for a lock…
 ```
 
-*…and proceeds from B's value the moment B commits. No error here either.*
+_…and proceeds from B's value the moment B commits. No error here either._
 
 ```transcript
 B> COMMIT;

@@ -20,7 +20,7 @@ B> UPDATE accounts SET balance = 120 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*The first consistent table read includes B's commit after BEGIN.*
+_The first consistent table read includes B's commit after BEGIN._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -31,7 +31,7 @@ A> SELECT id, balance FROM accounts ORDER BY id;
 (2 rows)
 ```
 
-*B changes an existing row AND inserts a new one; both committed instantly.*
+_B changes an existing row AND inserts a new one; both committed instantly._
 
 ```transcript
 B> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -61,7 +61,7 @@ A> COMMIT;
 Query OK
 ```
 
-*After COMMIT, this standalone SELECT takes a fresh snapshot.*
+_After COMMIT, this standalone SELECT takes a fresh snapshot._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;

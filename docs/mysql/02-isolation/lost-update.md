@@ -11,7 +11,7 @@ Both commit without error, but the final balance is 110 rather than 120.
 
 <!--@include: ./parts/lost-update-read-committed.md-->
 
-## REPEATABLE READ does *not* save you
+## REPEATABLE READ does _not_ save you
 
 InnoDB UPDATE uses the current target row. It does not reject this stale literal
 replacement merely because B's earlier consistent read saw an older version.

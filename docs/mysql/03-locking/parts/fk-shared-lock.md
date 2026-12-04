@@ -16,7 +16,7 @@ A> INSERT INTO orders VALUES (1, 1); -- FK check takes an S lock on customers ro
 Query OK, 1 row affected
 ```
 
-*InnoDB has no key-share granularity: B's harmless balance update needs an X lock and waits.*
+_InnoDB has no key-share granularity: B's harmless balance update needs an X lock and waits._
 
 ```transcript
 B> UPDATE customers SET balance = 50 WHERE id = 1;
@@ -29,7 +29,7 @@ Query OK
 Query OK, 1 row affected
 ```
 
-*With this RESTRICT foreign key and committed child, the parent DELETE fails with 1451.*
+_With this RESTRICT foreign key and committed child, the parent DELETE fails with 1451._
 
 ```transcript
 B> DELETE FROM customers WHERE id = 1; -- ER_ROW_IS_REFERENCED_2

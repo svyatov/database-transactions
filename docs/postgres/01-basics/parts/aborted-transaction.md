@@ -8,14 +8,14 @@ A> SELECT 1 / 0; -- division_by_zero
 ERROR:  22012: division by zero
 ```
 
-*The transaction is now aborted. Even a perfectly innocent statement is refused.*
+_The transaction is now aborted. Even a perfectly innocent statement is refused._
 
 ```transcript
 A> SELECT 1 AS innocent; -- in_failed_sql_transaction
 ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block
 ```
 
-*This first transaction uses full ROLLBACK. The next transaction checks COMMIT after an error; savepoint recovery has its own Scenario.*
+_This first transaction uses full ROLLBACK. The next transaction checks COMMIT after an error; savepoint recovery has its own Scenario._
 
 ```transcript
 A> ROLLBACK;

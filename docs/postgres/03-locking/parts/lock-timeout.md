@@ -18,14 +18,14 @@ B> SET lock_timeout = '100ms';
 SET
 ```
 
-*B queues for the row lock like anyone else — but gives up after 100ms.*
+_B queues for the row lock like anyone else — but gives up after 100ms._
 
 ```transcript
 B> UPDATE accounts SET balance = 300 WHERE id = 1; -- lock_not_available, raised after the timeout
 ERROR:  55P03: canceling statement due to lock timeout
 ```
 
-*B's failed standalone statement ends its implicit transaction; a fresh attempt after A commits works here.*
+_B's failed standalone statement ends its implicit transaction; a fresh attempt after A commits works here._
 
 ```transcript
 A> COMMIT;

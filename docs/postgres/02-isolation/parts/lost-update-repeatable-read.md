@@ -10,7 +10,7 @@ A: SELECT balance → 110 ← B's deposit has not committed
 A: SELECT balance → 120 ← B's fresh retry committed
 ```
 
-*The same two +10 deposits — but this time at REPEATABLE READ.*
+_The same two +10 deposits — but this time at REPEATABLE READ._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -38,7 +38,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B's snapshot predates A's commit, so B's write is refused instead of silently clobbering it.*
+_B's snapshot predates A's commit, so B's write is refused instead of silently clobbering it._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1; -- serialization_failure
@@ -54,7 +54,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- only A's deposit has committed 
 (1 row)
 ```
 
-*Retrying B from scratch reads the fresh 110 and correctly produces 120.*
+_Retrying B from scratch reads the fresh 110 and correctly produces 120._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL REPEATABLE READ;

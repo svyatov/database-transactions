@@ -8,7 +8,7 @@ R: R still sees v=0
 R: COMMIT → purge can drain it
 ```
 
-*R opens a read view — and then does nothing.*
+_R opens a read view — and then does nothing._
 
 ```transcript
 R> BEGIN;
@@ -21,7 +21,7 @@ R> SELECT v FROM counters;
 (1 row)
 ```
 
-*Meanwhile the application hums along: 200 small transactions, each updating one row and committing. Every one of them must keep its undo — R's old read view prevents purge from advancing past the retained history.*
+_Meanwhile the application hums along: 200 small transactions, each updating one row and committing. Every one of them must keep its undo — R's old read view prevents purge from advancing past the retained history._
 
 ```transcript
 A> CALL bump(200); -- 200 committed single-row updates
@@ -43,6 +43,6 @@ R> COMMIT;
 Query OK
 ```
 
-*R's commit removes its read-view retention requirement. Background purge and other readers determine later cleanup; this run does not wait for or assert history-list drainage.*
+_R's commit removes its read-view retention requirement. Background purge and other readers determine later cleanup; this run does not wait for or assert history-list drainage._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/04-mvcc/history-list-length.yaml)</small>

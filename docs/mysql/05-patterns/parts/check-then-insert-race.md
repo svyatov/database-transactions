@@ -10,7 +10,7 @@ B: COMMIT
 A: count bobs → 2 — the "impossible" duplicate
 ```
 
-*The same person double-clicks 'Sign up'. Two app servers each run: check, then insert.*
+_The same person double-clicks 'Sign up'. Two app servers each run: check, then insert._
 
 ```transcript
 A> BEGIN;
@@ -32,7 +32,7 @@ B> SELECT count(*) AS existing FROM signups WHERE email = 'bob@example.com'; -- 
 (1 row)
 ```
 
-*Both checks passed, so both insert. Nothing blocks, nothing errors.*
+_Both checks passed, so both insert. Nothing blocks, nothing errors._
 
 ```transcript
 A> INSERT INTO signups (email) VALUES ('bob@example.com');

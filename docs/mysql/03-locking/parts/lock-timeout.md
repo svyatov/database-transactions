@@ -30,14 +30,14 @@ B> UPDATE accounts SET balance = 125 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*B queues for the row lock like anyone else — but gives up after a second.*
+_B queues for the row lock like anyone else — but gives up after a second._
 
 ```transcript
 B> UPDATE accounts SET balance = 300 WHERE id = 1; -- ER_LOCK_WAIT_TIMEOUT, raised after the timeout
 ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
 ```
 
-*B's earlier change survives, and C still waits for B's lock on bob.*
+_B's earlier change survives, and C still waits for B's lock on bob._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 2;
@@ -62,7 +62,7 @@ C> SELECT balance FROM accounts WHERE id = 2;
 (1 row)
 ```
 
-*After A commits, B can retry the failed update as a new autocommit statement.*
+_After A commits, B can retry the failed update as a new autocommit statement._
 
 ```transcript
 A> COMMIT;

@@ -8,7 +8,7 @@ A> SELECT @@session.transaction_isolation AS isolation_level;
 (1 row)
 ```
 
-*A starts a 'quick report'… and never gets around to committing.*
+_A starts a 'quick report'… and never gets around to committing._
 
 ```transcript
 A> BEGIN;
@@ -21,7 +21,7 @@ A> SELECT count(*) AS orders FROM orders;
 (1 row)
 ```
 
-*Detector 1: the oldest tagged transaction, its owner, and a lower bound on its age.*
+_Detector 1: the oldest tagged transaction, its owner, and a lower bound on its age._
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, t.trx_state,
@@ -37,7 +37,7 @@ M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, t.trx_state,
 (1 row)
 ```
 
-*Detector 2 — transactions whose session is idle (command Sleep) while holding them open:*
+_Detector 2 — transactions whose session is idle (command Sleep) while holding them open:_
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, p.command
@@ -52,7 +52,7 @@ M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, p.command
 (1 row)
 ```
 
-*Detector 3: A has modified no rows. This observation does not identify a purge blocker or rely on an implementation-specific transaction ID.*
+_Detector 3: A has modified no rows. This observation does not identify a purge blocker or rely on an implementation-specific transaction ID._
 
 ```transcript
 M> SELECT t.trx_rows_modified AS rows_modified

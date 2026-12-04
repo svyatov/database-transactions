@@ -19,7 +19,7 @@ A> SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
 (1 row)
 ```
 
-*B's ordinary SELECT reads the row without a conflicting row-lock request; cost is not measured.*
+_B's ordinary SELECT reads the row without a conflicting row-lock request; cost is not measured._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1;
@@ -29,7 +29,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Writing to it is another story: B's UPDATE must wait for A.*
+_Writing to it is another story: B's UPDATE must wait for A._
 
 ```transcript
 B> UPDATE accounts SET balance = balance - 10 WHERE id = 1;

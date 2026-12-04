@@ -10,7 +10,7 @@ B: COMMIT
 A: SELECT balance → 110; deposit gone, silently
 ```
 
-*The same two +10 deposits; this time at REPEATABLE READ, MySQL's default.*
+_The same two +10 deposits; this time at REPEATABLE READ, MySQL's default._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
@@ -44,7 +44,7 @@ A> COMMIT;
 Query OK
 ```
 
-*B's snapshot predates A's commit; but MySQL's UPDATE acts on the CURRENT row and raises nothing.*
+_B's snapshot predates A's commit; but MySQL's UPDATE acts on the CURRENT row and raises nothing._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -60,6 +60,6 @@ A> SELECT balance FROM accounts WHERE id = 1; -- A's deposit is gone; silently, 
 (1 row)
 ```
 
-*PostgreSQL refuses B's write here (SQLSTATE 40001). MySQL does not; don't port that assumption.*
+_PostgreSQL refuses B's write here (SQLSTATE 40001). MySQL does not; don't port that assumption._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/lost-update-repeatable-read.yaml)</small>

@@ -7,7 +7,7 @@ A: COMMIT
 B: ⏵ same lock request → completes
 ```
 
-*Both transfers grab *all* their row locks up front, ordered by id.*
+_Both transfers grab *all* their row locks up front, ordered by id._
 
 ```transcript
 A> BEGIN;
@@ -27,7 +27,7 @@ B> SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
 ⏳ B is waiting for a lock…
 ```
 
-*In this schedule B waits before holding any record lock A needs.*
+_In this schedule B waits before holding any record lock A needs._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 10 WHERE id = 1;

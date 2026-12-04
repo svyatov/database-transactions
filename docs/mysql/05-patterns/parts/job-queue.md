@@ -12,7 +12,7 @@ B: COMMIT
 A: both jobs done
 ```
 
-*Two sessions select the lowest available queued id under a row lock. Only database job-state changes are executed.*
+_Two sessions select the lowest available queued id under a row lock. Only database job-state changes are executed._
 
 ```transcript
 A> BEGIN;
@@ -36,7 +36,7 @@ B> SELECT id, task FROM jobs WHERE state = 'queued'
 (1 row)
 ```
 
-*A marks job 1 done and commits. B explicitly rolls back, releasing its claim on job 2.*
+_A marks job 1 done and commits. B explicitly rolls back, releasing its claim on job 2._
 
 ```transcript
 A> UPDATE jobs SET state = 'done' WHERE id = 1;
@@ -49,7 +49,7 @@ B> ROLLBACK;
 Query OK
 ```
 
-*B starts a new transaction and selects job 2 again. No restarted process or external task execution is observed.*
+_B starts a new transaction and selects job 2 again. No restarted process or external task execution is observed._
 
 ```transcript
 B> BEGIN;

@@ -21,7 +21,7 @@ B> UPDATE accounts SET balance = balance + 10 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*A fourth session, M, can watch the wait live.*
+_A fourth session, M, can watch the wait live._
 
 ```transcript
 M> SELECT waiting_pid, blocking_pid FROM sys.innodb_lock_waits;
@@ -34,7 +34,7 @@ C> UPDATE accounts SET balance = balance + 100 WHERE id = 1;
 ⏳ C is waiting for a lock…
 ```
 
-*A commits — the waiters drain. (InnoDB's CATS scheduler does not promise strict FIFO order; this run checks both completions, not their order.)*
+_A commits — the waiters drain. (InnoDB's CATS scheduler does not promise strict FIFO order; this run checks both completions, not their order.)_
 
 ```transcript
 A> COMMIT;

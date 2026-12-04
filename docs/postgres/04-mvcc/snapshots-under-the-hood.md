@@ -2,11 +2,11 @@
 
 [`pg_current_snapshot()`](https://www.postgresql.org/docs/18/functions-info.html#FUNCTIONS-PG-SNAPSHOT) exposes top-level transaction-id visibility information. Its three components are not the complete tuple-visibility algorithm: commit/abort status, own writes, command order, subtransactions, frozen tuples and row-header flags also matter.
 
-| component | meaning |
-|---|---|
-| `xmin` | lowest xid still active at snapshot time; smaller xids have completed, either committed or aborted |
-| `xmax` | one past the highest completed xid in the documented representation; xids at or above it had not completed when the snapshot was taken |
-| `xip` | in-progress top-level xids between the bounds; does not include subtransaction ids |
+| component | meaning                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `xmin`    | lowest xid still active at snapshot time; smaller xids have completed, either committed or aborted                                     |
+| `xmax`    | one past the highest completed xid in the documented representation; xids at or above it had not completed when the snapshot was taken |
+| `xip`     | in-progress top-level xids between the bounds; does not include subtransaction ids                                                     |
 
 These are [Documented contracts, Table 9.85](https://www.postgresql.org/docs/18/functions-info.html#FUNCTIONS-PG-SNAPSHOT). Completion alone is not commitment: a completed transaction can be aborted. This representation is a teaching aid for the schedule, not a substitute for PostgreSQL's visibility checks.
 

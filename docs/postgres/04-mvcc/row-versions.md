@@ -2,11 +2,11 @@
 
 PostgreSQL 18's [system-column contract](https://www.postgresql.org/docs/18/ddl-system-columns.html) distinguishes a logical row from its physical tuple versions. UPDATE creates a new version; the old version can remain while snapshots need it. DELETE does not immediately remove the old version. These MVCC rules do not eliminate table-lock or locking-read waits.
 
-| column | meaning |
-|---|---|
-| `xmin` | xid of the transaction that inserted this tuple version |
+| column | meaning                                                                                                                                                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `xmin` | xid of the transaction that inserted this tuple version                                                                                                                                                                        |
 | `xmax` | deleting transaction's xid, or zero for an undeleted version; a nonzero value can belong to a visible version. Row locking and MultiXacts also use the tuple header, so do not use a nonzero value alone as proof of deletion. |
-| `ctid` | physical tuple address `(page, slot)`; changes with UPDATE and may change with VACUUM FULL |
+| `ctid` | physical tuple address `(page, slot)`; changes with UPDATE and may change with VACUUM FULL                                                                                                                                     |
 
 ## Watching an UPDATE make a copy
 

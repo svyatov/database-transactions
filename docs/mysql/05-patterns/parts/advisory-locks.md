@@ -10,7 +10,7 @@ A: RELEASE_LOCK
 B: GET_LOCK → held
 ```
 
-*Two deploy runners must not migrate the same database at once. They agree the name 'migration' means "migration in progress".*
+_Two deploy runners must not migrate the same database at once. They agree the name 'migration' means "migration in progress"._
 
 ```transcript
 A> SELECT GET_LOCK('migration', 0) AS got_it;
@@ -26,7 +26,7 @@ B> SELECT GET_LOCK('migration', 0) AS got_it; -- timeout 0 — an instant answer
 (1 row)
 ```
 
-*A positive timeout waits, but only that long. B gives it one second:*
+_A positive timeout waits, but only that long. B gives it one second:_
 
 ```transcript
 B> SELECT GET_LOCK('migration', 1) AS got_it; -- A still holds it — B gets 0 after the deadline instead of an error
@@ -42,7 +42,7 @@ B> SELECT IS_FREE_LOCK('migration') AS free; -- you can ask without trying to ta
 (1 row)
 ```
 
-*Advisory locks ignore transaction boundaries entirely — COMMIT releases nothing.*
+_Advisory locks ignore transaction boundaries entirely — COMMIT releases nothing._
 
 ```transcript
 A> BEGIN;

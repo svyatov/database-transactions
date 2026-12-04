@@ -12,7 +12,7 @@ A: COMMIT
 B: ⏵ FOR SHARE (S) — vs X → completes
 ```
 
-*Two FOR SHARE locks on the same row coexist happily…*
+_Two FOR SHARE locks on the same row coexist happily…_
 
 ```transcript
 A> BEGIN;
@@ -37,7 +37,7 @@ B> COMMIT;
 Query OK
 ```
 
-*…but a FOR SHARE still blocks a plain UPDATE (which needs an X lock).*
+_…but a FOR SHARE still blocks a plain UPDATE (which needs an X lock)._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -50,7 +50,7 @@ Query OK
 Query OK, 1 row affected
 ```
 
-*An X record lock conflicts with FOR SHARE's S request; this locking reader waits.*
+_An X record lock conflicts with FOR SHARE's S request; this locking reader waits._
 
 ```transcript
 A> BEGIN;
@@ -72,6 +72,6 @@ Query OK
 (1 row)
 ```
 
-*The S/X record-lock contract is documented in the MySQL 8.4 locking manual; gap locks have different compatibility.*
+_The S/X record-lock contract is documented in the MySQL 8.4 locking manual; gap locks have different compatibility._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/03-locking/lock-mode-matrix.yaml)</small>

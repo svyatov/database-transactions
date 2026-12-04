@@ -29,7 +29,7 @@ A> SELECT quantity FROM stock WHERE id = 1;
 (1 row)
 ```
 
-*Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule.*
+_Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ COMMITTED;

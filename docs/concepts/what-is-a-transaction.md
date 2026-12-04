@@ -8,12 +8,12 @@ A transaction groups transactional database work that commits together or is dis
 
 ## ACID
 
-| Property | Scoped meaning | Support |
-|---|---|---|
-| **Atomicity** | Transactional table changes share commit/rollback | The two linked transfer Scenarios assert explicit rollback, not every failure |
-| **Consistency** | Declared constraints and correct serial transaction logic preserve their stated rules | CHECK failures are demonstrated; arbitrary application rules are not automatic |
-| **Isolation** | Concurrent operations follow the engine's selected isolation contract | [Levels](/concepts/isolation-levels), assertions, manual contracts, and marked derivations |
-| **Durability** | Acknowledged persistence depends on durability settings and storage behavior | Documented support below; no server-crash experiment here |
+| Property        | Scoped meaning                                                                        | Support                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Atomicity**   | Transactional table changes share commit/rollback                                     | The two linked transfer Scenarios assert explicit rollback, not every failure              |
+| **Consistency** | Declared constraints and correct serial transaction logic preserve their stated rules | CHECK failures are demonstrated; arbitrary application rules are not automatic             |
+| **Isolation**   | Concurrent operations follow the engine's selected isolation contract                 | [Levels](/concepts/isolation-levels), assertions, manual contracts, and marked derivations |
+| **Durability**  | Acknowledged persistence depends on durability settings and storage behavior          | Documented support below; no server-crash experiment here                                  |
 
 Atomicity does not mean all statements succeed or every reader sees the same values. A failed InnoDB statement can leave earlier work to be committed unless the transaction is rolled back. READ UNCOMMITTED can expose uncommitted changes. Isolation and error handling therefore need their own conditions.
 

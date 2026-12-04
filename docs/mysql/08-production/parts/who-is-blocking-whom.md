@@ -9,7 +9,7 @@ M: KILL A
 B: ⏵ UPDATE balance = 300 → completes
 ```
 
-*A updates a row and then… goes to lunch. The transaction stays open.*
+_A updates a row and then… goes to lunch. The transaction stays open._
 
 ```transcript
 A> BEGIN;
@@ -25,7 +25,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*Someone pages you: 'updates are hanging'. This is the query you paste:*
+_Someone pages you: 'updates are hanging'. This is the query you paste:_
 
 ```transcript
 M> SELECT w.waiting_pid, w.waiting_query,
@@ -45,7 +45,7 @@ M> CALL kill_session('A');
 Query OK
 ```
 
-*A's transaction dies and rolls back; B gets the lock and finishes at last.*
+_A's transaction dies and rolls back; B gets the lock and finishes at last._
 
 ```transcript
 ⏵ B resumes:

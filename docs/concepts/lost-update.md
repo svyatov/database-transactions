@@ -27,14 +27,14 @@ The classic three-phenomenon standard table does not describe P4; SERIALIZABLE's
 
 ## Who prevents it
 
-| Level | SQL standard | PostgreSQL | MySQL (InnoDB) |
-|---|---|---|---|
-| READ COMMITTED | *(not addressed)* | **silent loss** ([proof](/postgres/02-isolation/lost-update#watch-a-deposit-disappear)) | **silent loss** ([proof](/mysql/02-isolation/lost-update#at-read-committed)) |
-| REPEATABLE READ | *(not addressed)* | rejected with `40001` ([proof](/postgres/02-isolation/lost-update#repeatable-read-turns-it-into-an-error)) | **still silent** ([proof](/mysql/02-isolation/lost-update#repeatable-read-does-not-save-you)) |
-| SERIALIZABLE | serial-equivalence contract | M: changed-target conflict rule, scoped in the engine catalog | † retained in-transaction locks; no direct P4 execution here |
+| Level           | SQL standard                | PostgreSQL                                                                                                 | MySQL (InnoDB)                                                                                |
+| --------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| READ COMMITTED  | _(not addressed)_           | **silent loss** ([proof](/postgres/02-isolation/lost-update#watch-a-deposit-disappear))                    | **silent loss** ([proof](/mysql/02-isolation/lost-update#at-read-committed))                  |
+| REPEATABLE READ | _(not addressed)_           | rejected with `40001` ([proof](/postgres/02-isolation/lost-update#repeatable-read-turns-it-into-an-error)) | **still silent** ([proof](/mysql/02-isolation/lost-update#repeatable-read-does-not-save-you)) |
+| SERIALIZABLE    | serial-equivalence contract | M: changed-target conflict rule, scoped in the engine catalog                                              | † retained in-transaction locks; no direct P4 execution here                                  |
 
 This table holds the sharpest PostgreSQL/MySQL divergence on the whole site. PostgreSQL's
-REPEATABLE READ refuses to write through a stale snapshot; MySQL's UPDATE is a *current read*
+REPEATABLE READ refuses to write through a stale snapshot; MySQL's UPDATE is a _current read_
 that applies your stale arithmetic to the newest row version and raises nothing. Code that
 relies on PostgreSQL's `40001` to catch this loses that protection silently when ported.
 

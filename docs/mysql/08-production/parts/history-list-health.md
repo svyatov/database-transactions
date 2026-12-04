@@ -8,7 +8,7 @@ R> SELECT @@session.transaction_isolation AS isolation_level;
 (1 row)
 ```
 
-*R opens a read view and goes quiet; the write workload keeps humming.*
+_R opens a read view and goes quiet; the write workload keeps humming._
 
 ```transcript
 R> BEGIN;
@@ -24,7 +24,7 @@ A> CALL bump(150); -- 150 committed single-row transactions
 Query OK
 ```
 
-*Check 1: the history-list metric is at least 150 in this schedule.*
+_Check 1: the history-list metric is at least 150 in this schedule._
 
 ```transcript
 M> SELECT count >= 150 AS history_backlog
@@ -35,7 +35,7 @@ M> SELECT count >= 150 AS history_backlog
 (1 row)
 ```
 
-*Check 2: find the oldest tagged transaction, a candidate for investigation.*
+_Check 2: find the oldest tagged transaction, a candidate for investigation._
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name,
@@ -67,6 +67,6 @@ R> COMMIT;
 Query OK
 ```
 
-*R releases its read view; background purge and other readers determine later cleanup, which is not asserted here.*
+_R releases its read view; background purge and other readers determine later cleanup, which is not asserted here._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/08-production/history-list-health.yaml)</small>

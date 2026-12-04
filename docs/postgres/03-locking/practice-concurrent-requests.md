@@ -10,13 +10,13 @@ Use PostgreSQL 18.6 and the stated boundaries. Work on paper without installing 
 
 The committed account `(id, balance)` is `(1, 100)`. Use READ COMMITTED. B's statements run separately in autocommit.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | BEGIN; SELECT * FROM accounts WHERE id = 1 FOR UPDATE | |
-| 2 | | SELECT balance FROM accounts WHERE id = 1 |
-| 3 | | Send UPDATE accounts SET balance = balance - 10 WHERE id = 1 |
-| 4 | UPDATE accounts SET balance = 150 WHERE id = 1; COMMIT | |
-| 5 | | After the UPDATE returns, SELECT balance FROM accounts WHERE id = 1 |
+| Step | A                                                      | B                                                                   |
+| ---- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| 1    | BEGIN; SELECT * FROM accounts WHERE id = 1 FOR UPDATE  |                                                                     |
+| 2    |                                                        | SELECT balance FROM accounts WHERE id = 1                           |
+| 3    |                                                        | Send UPDATE accounts SET balance = balance - 10 WHERE id = 1        |
+| 4    | UPDATE accounts SET balance = 150 WHERE id = 1; COMMIT |                                                                     |
+| 5    |                                                        | After the UPDATE returns, SELECT balance FROM accounts WHERE id = 1 |
 
 Predict the SELECT results and whether B's UPDATE can complete before step 4. Does this schedule require a transaction abort? Explain which requested resource matters. If B has a response deadline, propose a scoped repair.
 
@@ -46,12 +46,12 @@ bun lesson postgres/03-locking/lock-timeout
 
 Reset to accounts 1 and 2, each with balance 100. Both transactions use READ COMMITTED. Set A's `deadlock_timeout` to `10s` and B's to `50ms`, as in the controlled replay. Each transfer must debit one account and credit the other together.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 1 | |
-| 2 | | BEGIN; UPDATE accounts SET balance = balance - 25 WHERE id = 2 |
-| 3 | Send UPDATE accounts SET balance = balance + 10 WHERE id = 2 | |
-| 4 | | Send UPDATE accounts SET balance = balance + 25 WHERE id = 1 |
+| Step | A                                                              | B                                                              |
+| ---- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1    | BEGIN; UPDATE accounts SET balance = balance - 10 WHERE id = 1 |                                                                |
+| 2    |                                                                | BEGIN; UPDATE accounts SET balance = balance - 25 WHERE id = 2 |
+| 3    | Send UPDATE accounts SET balance = balance + 10 WHERE id = 2   |                                                                |
+| 4    |                                                                | Send UPDATE accounts SET balance = balance + 25 WHERE id = 1   |
 
 Predict whether each request completes, waits, or fails after step 3 and after step 4, and explain the relationship between the sessions. Can both transfers finish by waiting? If you predict a failure, identify the error and required recovery. For the outcome you predict, state which transfers can commit and calculate the resulting balances. Explain what must be repeated, if anything, and how changing acquisition order could help.
 

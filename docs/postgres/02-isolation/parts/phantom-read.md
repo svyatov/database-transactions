@@ -7,7 +7,7 @@ A: SELECT count → 3, total 1500 ← a phantom row
 A: COMMIT
 ```
 
-*A computes a report twice inside one transaction: count first, then the total.*
+_A computes a report twice inside one transaction: count first, then the total._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -20,7 +20,7 @@ A> SELECT count(*)::int AS n FROM orders WHERE amount >= 100;
 (1 row)
 ```
 
-*Between A's two statements, B commits a new order that matches A's WHERE clause.*
+_Between A's two statements, B commits a new order that matches A's WHERE clause._
 
 ```transcript
 B> INSERT INTO orders VALUES (3, 700);
@@ -36,6 +36,6 @@ A> COMMIT;
 COMMIT
 ```
 
-*A's report now says '2 orders' in one place and '3 orders, total 1500' in another.*
+_A's report now says '2 orders' in one place and '3 orders, total 1500' in another._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/phantom-read.yaml)</small>

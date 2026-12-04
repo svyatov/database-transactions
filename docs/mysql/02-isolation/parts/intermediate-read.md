@@ -8,7 +8,7 @@ A: COMMIT
 B: SELECT balance → 110 (999 never committed)
 ```
 
-*A recalculates alice's balance in two steps. B watches at READ UNCOMMITTED.*
+_A recalculates alice's balance in two steps. B watches at READ UNCOMMITTED._
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -45,7 +45,7 @@ B> COMMIT;
 Query OK
 ```
 
-*The committed history is 100 → 110. B read 999 without executing any application action. At READ COMMITTED, B now excludes A's draft 555:*
+_The committed history is 100 → 110. B read 999 without executing any application action. At READ COMMITTED, B now excludes A's draft 555:_
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;

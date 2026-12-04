@@ -20,7 +20,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*While A's transaction is still open, B updates the row and commits.*
+_While A's transaction is still open, B updates the row and commits._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -36,7 +36,7 @@ A> COMMIT;
 Query OK
 ```
 
-*These nonlocking SELECTs did not wait for row locks. The interleaving with UPDATEs makes B wait for A's row lock.*
+_These nonlocking SELECTs did not wait for row locks. The interleaving with UPDATEs makes B wait for A's row lock._
 
 ```transcript
 A> BEGIN;

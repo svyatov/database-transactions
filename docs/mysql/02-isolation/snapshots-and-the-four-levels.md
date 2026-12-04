@@ -13,12 +13,12 @@ can conflict with DDL, and locking SELECTs have different behavior.
 The following table gives **Documented contracts**, not all-level executions.
 It concerns concurrent changes to InnoDB tables; own writes remain visible.
 
-| Level | Plain table SELECT visibility | Important boundary |
-|---|---|---|
-| READ UNCOMMITTED | May expose uncommitted versions; no consistent snapshot promise | A dirty value may be rolled back |
-| READ COMMITTED | Fresh snapshot per consistent read | Separate SELECTs can disagree after a concurrent commit |
-| REPEATABLE READ, default | Snapshot established by the first consistent read | Own writes are visible; UPDATE, DELETE and locking reads use current rows |
-| SERIALIZABLE | Plain SELECTs lock in explicit transactions or with autocommit disabled | A standalone autocommit SELECT can use a nonlocking consistent read |
+| Level                    | Plain table SELECT visibility                                           | Important boundary                                                        |
+| ------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| READ UNCOMMITTED         | May expose uncommitted versions; no consistent snapshot promise         | A dirty value may be rolled back                                          |
+| READ COMMITTED           | Fresh snapshot per consistent read                                      | Separate SELECTs can disagree after a concurrent commit                   |
+| REPEATABLE READ, default | Snapshot established by the first consistent read                       | Own writes are visible; UPDATE, DELETE and locking reads use current rows |
+| SERIALIZABLE             | Plain SELECTs lock in explicit transactions or with autocommit disabled | A standalone autocommit SELECT can use a nonlocking consistent read       |
 
 See [consistent reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html)
 for own-write visibility and DML exceptions, and

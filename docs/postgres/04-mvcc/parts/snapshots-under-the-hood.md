@@ -28,7 +28,7 @@ A> SELECT pg_current_xact_id_if_assigned() AS xid;
 (1 row)
 ```
 
-*B grabs the next xid and commits immediately. A is still in progress.*
+_B grabs the next xid and commits immediately. A is still in progress._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 2 RETURNING xmin, balance;
@@ -38,7 +38,7 @@ B> UPDATE accounts SET balance = 200 WHERE id = 2 RETURNING xmin, balance;
 (1 row)
 ```
 
-*C inspects its retained snapshot bounds; commit status and tuple metadata also matter for visibility.*
+_C inspects its retained snapshot bounds; commit status and tuple metadata also matter for visibility._
 
 ```transcript
 C> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -52,7 +52,7 @@ C> SELECT pg_snapshot_xmin(pg_current_snapshot()) AS xmin,
 (1 row)
 ```
 
-*xip = the xids that were in progress at snapshot time. A is on the list — so A is invisible even after it commits.*
+_xip = the xids that were in progress at snapshot time. A is on the list — so A is invisible even after it commits._
 
 ```transcript
 C> SELECT pg_snapshot_xip(pg_current_snapshot()) AS xid;
@@ -62,7 +62,7 @@ C> SELECT pg_snapshot_xip(pg_current_snapshot()) AS xid;
 (1 row)
 ```
 
-*The arithmetic in action: B (committed, below xmax) is visible; A (in xip) is not.*
+_The arithmetic in action: B (committed, below xmax) is visible; A (in xip) is not._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;
@@ -76,7 +76,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*A has now committed — but C's snapshot already decided: still invisible.*
+_A has now committed — but C's snapshot already decided: still invisible._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;
@@ -90,7 +90,7 @@ C> COMMIT;
 COMMIT
 ```
 
-*C's fresh transaction now reads A's committed value; own-write visibility is a separate rule.*
+_C's fresh transaction now reads A's committed value; own-write visibility is a separate rule._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;

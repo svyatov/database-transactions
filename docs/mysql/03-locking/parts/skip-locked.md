@@ -9,7 +9,7 @@ A: ROLLBACK → job 1 lock released
 D: grabs job 1
 ```
 
-*Four sessions issue the same query in the order shown, with A, B, and C retaining their locks.*
+_Four sessions issue the same query in the order shown, with A, B, and C retaining their locks._
 
 ```transcript
 A> BEGIN;
@@ -40,14 +40,14 @@ C> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*D finds no available row; the table still contains the locked jobs.*
+_D finds no available row; the table still contains the locked jobs._
 
 ```transcript
 D> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 Empty set
 ```
 
-*A explicitly rolls back, releasing its job-row lock. No crash is injected.*
+_A explicitly rolls back, releasing its job-row lock. No crash is injected._
 
 ```transcript
 A> ROLLBACK;

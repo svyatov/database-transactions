@@ -7,7 +7,7 @@ A: COMMIT
 B: ⏵ INSERT bob (duplicate) ← 1062 Duplicate entry 'bob@example.com' for key 'signups.email'
 ```
 
-*Same double-click as the previous lesson, but now the table has UNIQUE (email).*
+_Same double-click as the previous lesson, but now the table has UNIQUE (email)._
 
 ```transcript
 A> BEGIN;
@@ -17,7 +17,7 @@ A> INSERT INTO signups (email) VALUES ('bob@example.com');
 Query OK, 1 row affected
 ```
 
-*B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction.*
+_B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction._
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -32,7 +32,7 @@ ERROR 1062 (23000): Duplicate entry 'bob@example.com' for key 'signups.email'
 
 *ER_DUP_ENTRY — the race is now loud instead of silent.*
 
-*ON DUPLICATE KEY UPDATE makes the duplicate do something useful instead of erroring:*
+_ON DUPLICATE KEY UPDATE makes the duplicate do something useful instead of erroring:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')
@@ -46,7 +46,7 @@ B> SELECT email, attempts FROM signups; -- one row, and it counted the duplicate
 (1 row)
 ```
 
-*INSERT IGNORE skips this duplicate with 0 affected rows. The manual documents other ignorable errors too, not every error. An upsert reacts to any conflicting primary or unique key, not a named conflict target.*
+_INSERT IGNORE skips this duplicate with 0 affected rows. The manual documents other ignorable errors too, not every error. An upsert reacts to any conflicting primary or unique key, not a named conflict target._
 
 ```transcript
 B> INSERT IGNORE INTO signups (email) VALUES ('bob@example.com');

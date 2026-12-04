@@ -10,12 +10,12 @@ Work on paper first. No installation is needed. Use MySQL 8.4.11 with InnoDB tab
 
 One account starts at 100. Each client intends to deposit 10. Each saves the value returned by an ordinary SELECT and computes a literal replacement in application code.
 
-| Step | A | B |
-| --- | --- | --- |
-| 1 | Set READ COMMITTED; BEGIN; SELECT balance, save 100 | |
-| 2 | | Set READ COMMITTED; BEGIN; SELECT balance, save 100 |
-| 3 | UPDATE balance = 110; COMMIT | |
-| 4 | | UPDATE balance = 110; then attempt COMMIT |
+| Step | A                                                   | B                                                   |
+| ---- | --------------------------------------------------- | --------------------------------------------------- |
+| 1    | Set READ COMMITTED; BEGIN; SELECT balance, save 100 |                                                     |
+| 2    |                                                     | Set READ COMMITTED; BEGIN; SELECT balance, save 100 |
+| 3    | UPDATE balance = 110; COMMIT                        |                                                     |
+| 4    |                                                     | UPDATE balance = 110; then attempt COMMIT           |
 
 Predict B's UPDATE response and the final committed balance. Explain whether the database knows that each replacement means a separate deposit. Now set **both** transactions to REPEATABLE READ before BEGIN, retaining the same order and reads inside the transactions. Predict what changes. Choose a repair and explain exactly where its protection starts and ends.
 

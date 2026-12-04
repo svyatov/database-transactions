@@ -11,7 +11,7 @@ A> INSERT INTO items VALUES (3, 'widget'); -- ER_DUP_ENTRY
 ERROR 1062 (23000): Duplicate entry 'widget' for key 'items.name'
 ```
 
-*This 1062 error leaves the earlier INSERT intact. A chooses to continue and COMMIT.*
+_This 1062 error leaves the earlier INSERT intact. A chooses to continue and COMMIT._
 
 ```transcript
 A> INSERT INTO items VALUES (3, 'doohickey');

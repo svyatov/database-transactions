@@ -19,7 +19,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- snapshot taken
 (1 row)
 ```
 
-*B commits a change. A can keep READING its stale snapshot — but writing that row is refused.*
+_B commits a change. A can keep READING its stale snapshot — but writing that row is refused._
 
 ```transcript
 B> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -38,7 +38,7 @@ A> ROLLBACK;
 ROLLBACK
 ```
 
-*If the competing write is NOT yet committed, the outcome is decided later: A first waits on the row lock…*
+_If the competing write is NOT yet committed, the outcome is decided later: A first waits on the row lock…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -60,7 +60,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 ⏳ A is waiting for a lock…
 ```
 
-*A's waiting UPDATE fails with 40001 after B commits. The next schedule checks the different outcome when B rolls back.*
+_A's waiting UPDATE fails with 40001 after B commits. The next schedule checks the different outcome when B rolls back._
 
 ```transcript
 B> COMMIT;

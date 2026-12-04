@@ -33,7 +33,7 @@ A> ROLLBACK TO SAVEPOINT outer_sp; -- recover from that error, same trick as bef
 ROLLBACK
 ```
 
-*RELEASE keeps the work done after the savepoint, but you can no longer rewind to it.*
+_RELEASE keeps the work done after the savepoint, but you can no longer rewind to it._
 
 ```transcript
 A> INSERT INTO steps VALUES (4);

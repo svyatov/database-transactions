@@ -14,7 +14,7 @@ A> INSERT INTO items VALUES (3, 'widget'); -- unique_violation — the transacti
 ERROR:  23505: duplicate key value violates unique constraint "items_name_key"
 ```
 
-*Without the savepoint this transaction would be doomed. With it, we rewind past the failure and carry on.*
+_Without the savepoint this transaction would be doomed. With it, we rewind past the failure and carry on._
 
 ```transcript
 A> ROLLBACK TO SAVEPOINT before_risky;

@@ -22,7 +22,7 @@ M> SELECT status FROM information_schema.INNODB_METRICS WHERE name = 'lock_deadl
 (1 row)
 ```
 
-*The same two opposite-order transfers as chapter 3 — one will be the victim.*
+_The same two opposite-order transfers as chapter 3 — one will be the victim._
 
 ```transcript
 A> BEGIN;
@@ -50,7 +50,7 @@ A> COMMIT;
 Query OK
 ```
 
-*The detected deadlock is also visible as a counter delta in this run:*
+_The detected deadlock is also visible as a counter delta in this run:_
 
 ```transcript
 M> SELECT im.count - b.n >= 1 AS deadlocks_since_snapshot

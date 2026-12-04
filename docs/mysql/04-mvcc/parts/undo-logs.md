@@ -22,7 +22,7 @@ R> SELECT id, balance FROM accounts ORDER BY id; -- the read view opens here
 (3 rows)
 ```
 
-*A deletes and commits all three rows; its current SELECT counts zero, without inspecting physical storage.*
+_A deletes and commits all three rows; its current SELECT counts zero, without inspecting physical storage._
 
 ```transcript
 A> DELETE FROM accounts;
@@ -35,7 +35,7 @@ A> SELECT count(*) AS remaining FROM accounts;
 (1 row)
 ```
 
-*R's SELECT still returns three rows. The MySQL multi-versioning manual explains this using undo reconstruction; the SELECT asserts visibility, not a count of internal reconstruction operations.*
+_R's SELECT still returns three rows. The MySQL multi-versioning manual explains this using undo reconstruction; the SELECT asserts visibility, not a count of internal reconstruction operations._
 
 ```transcript
 R> SELECT id, balance FROM accounts ORDER BY id; -- the prior read view still returns the original rows

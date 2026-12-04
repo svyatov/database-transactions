@@ -15,7 +15,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*B opts into READ UNCOMMITTED; and sees A's uncommitted 999.*
+_B opts into READ UNCOMMITTED; and sees A's uncommitted 999._
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -37,7 +37,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- a dirty read; A never committed
 (1 row)
 ```
 
-*A rolls back. The 999 B read never became committed.*
+_A rolls back. The 999 B read never became committed._
 
 ```transcript
 A> ROLLBACK;

@@ -9,7 +9,7 @@ A: ROLLBACK → job 1 back on the queue
 D: SKIP LOCKED → job 1
 ```
 
-*Four sessions run the same query in the listed order with overlapping transactions.*
+_Four sessions run the same query in the listed order with overlapping transactions._
 
 ```transcript
 A> BEGIN;
@@ -40,14 +40,14 @@ C> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*D finds no lockable row in this query; three rows still exist.*
+_D finds no lockable row in this query; three rows still exist._
 
 ```transcript
 D> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (0 rows)
 ```
 
-*Explicit ROLLBACK releases A's row lock; a process crash is not injected.*
+_Explicit ROLLBACK releases A's row lock; a process crash is not injected._
 
 ```transcript
 A> ROLLBACK;

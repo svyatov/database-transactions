@@ -11,7 +11,7 @@ A> SELECT @@session.xa_detach_on_prepare AS detached;
 (1 row)
 ```
 
-*A is one participant in a distributed transfer. It does its work, then PREPARES — phase one.*
+_A is one participant in a distributed transfer. It does its work, then PREPARES — phase one._
 
 ```transcript
 A> XA START 'transfer-42';
@@ -27,7 +27,7 @@ A> XA PREPARE 'transfer-42';
 Query OK
 ```
 
-*XA PREPARE detached the transaction from the session: A itself no longer sees its own change.*
+_XA PREPARE detached the transaction from the session: A itself no longer sees its own change._
 
 ```transcript
 A> SELECT balance FROM accounts WHERE id = 1;
@@ -43,14 +43,14 @@ M> XA RECOVER;
 (1 row)
 ```
 
-*The prepared transaction still holds its row locks — with no session attached.*
+_The prepared transaction still holds its row locks — with no session attached._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- ER_LOCK_NOWAIT
 ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
 ```
 
-*M kills participant session A. No Transaction Manager process is modeled.*
+_M kills participant session A. No Transaction Manager process is modeled._
 
 ```transcript
 M> CALL kill_session('A');
@@ -60,7 +60,7 @@ A> SELECT 1;
 ERROR ERR_MYSQL_CONNECTION_CLOSED (HY000): Connection closed
 ```
 
-*A's session is gone. XA RECOVER still lists the prepared branch and B's NOWAIT read still fails. Server restart is not tested here.*
+_A's session is gone. XA RECOVER still lists the prepared branch and B's NOWAIT read still fails. Server restart is not tested here._
 
 ```transcript
 M> XA RECOVER;
@@ -73,7 +73,7 @@ B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT;
 ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
 ```
 
-*Phase two: B, another permitted connection, commits this detached branch by XID.*
+_Phase two: B, another permitted connection, commits this detached branch by XID._
 
 ```transcript
 B> XA COMMIT 'transfer-42';

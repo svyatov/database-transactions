@@ -38,7 +38,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 ERROR ERR_MYSQL_CONNECTION_CLOSED (HY000): Connection closed
 ```
 
-*The app discovers the corpse on its next statement — and the uncommitted UPDATE is gone.*
+_The app discovers the corpse on its next statement — and the uncommitted UPDATE is gone._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1; -- rolled back with the session

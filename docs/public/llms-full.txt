@@ -19,7 +19,7 @@ A> INSERT INTO items VALUES (3, 'widget'); -- ER_DUP_ENTRY
 ERROR 1062 (23000): Duplicate entry 'widget' for key 'items.name'
 ```
 
-*This 1062 error leaves the earlier INSERT intact. A chooses to continue and COMMIT.*
+_This 1062 error leaves the earlier INSERT intact. A chooses to continue and COMMIT._
 
 ```transcript
 A> INSERT INTO items VALUES (3, 'doohickey');
@@ -52,7 +52,7 @@ A: ROLLBACK; bob's credit gone too
 B: read → alice 100, bob 50 (untouched)
 ```
 
-*A transfers 150 from alice to bob. Crediting bob works fine…*
+_A transfers 150 from alice to bob. Crediting bob works fine…_
 
 ```transcript
 A> BEGIN;
@@ -68,14 +68,14 @@ B> SELECT balance FROM accounts WHERE owner = 'bob'; -- B can't see A's uncommit
 (1 row)
 ```
 
-*…but debiting alice violates the CHECK constraint; she only has 100.*
+_…but debiting alice violates the CHECK constraint; she only has 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 150 WHERE owner = 'alice'; -- ER_CHECK_CONSTRAINT_VIOLATED
 ERROR 3819 (HY000): Check constraint 'accounts_chk_1' is violated.
 ```
 
-*A's SELECT still sees bob's successful credit. The explicit ROLLBACK below discards it.*
+_A's SELECT still sees bob's successful credit. The explicit ROLLBACK below discards it._
 
 ```transcript
 A> SELECT owner, balance FROM accounts ORDER BY id;
@@ -126,7 +126,7 @@ B> SELECT @@autocommit AS autocommit;
 (1 row)
 ```
 
-*No BEGIN; the UPDATE is its own transaction, committed the instant it finishes.*
+_No BEGIN; the UPDATE is its own transaction, committed the instant it finishes._
 
 ```transcript
 A> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -139,7 +139,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- B sees it immediately
 (1 row)
 ```
 
-*Inside an explicit transaction, A's change is invisible to B…*
+_Inside an explicit transaction, A's change is invisible to B…_
 
 ```transcript
 A> BEGIN;
@@ -155,7 +155,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- still the old value
 (1 row)
 ```
 
-*B's next standalone SELECT takes a new snapshot after A commits.*
+_B's next standalone SELECT takes a new snapshot after A commits._
 
 ```transcript
 A> COMMIT;
@@ -205,7 +205,7 @@ A> ROLLBACK TO SAVEPOINT inner_sp; -- SAVEPOINT inner_sp does not exist; destroy
 ERROR 1305 (42000): SAVEPOINT inner_sp does not exist
 ```
 
-*RELEASE keeps the work done after the savepoint, but you can no longer rewind to it.*
+_RELEASE keeps the work done after the savepoint, but you can no longer rewind to it._
 
 ```transcript
 A> INSERT INTO steps VALUES (4);
@@ -246,7 +246,7 @@ A> SAVEPOINT before_risky;
 Query OK
 ```
 
-*The risky branch makes real progress before it fails…*
+_The risky branch makes real progress before it fails…_
 
 ```transcript
 A> INSERT INTO items VALUES (3, 'gizmo');
@@ -256,7 +256,7 @@ A> INSERT INTO items VALUES (4, 'widget'); -- ER_DUP_ENTRY
 ERROR 1062 (23000): Duplicate entry 'widget' for key 'items.name'
 ```
 
-*The transaction is still alive; but the branch is half-done. Rewind all of it in one go.*
+_The transaction is still alive; but the branch is half-done. Rewind all of it in one go._
 
 ```transcript
 A> ROLLBACK TO SAVEPOINT before_risky;
@@ -300,7 +300,7 @@ A: COMMIT
 B: COMMIT
 ```
 
-*A adjusts alice while B adjusts bob; then each peeks at the other's row. In any serial order, at most one of them can see the other's write.*
+_A adjusts alice while B adjusts bob; then each peeks at the other's row. In any serial order, at most one of them can see the other's write._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -334,7 +334,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- …and B sees A's. Information 
 (1 row)
 ```
 
-*Both dirty cross-reads are asserted, then both writers commit. No serial order of these two transactions gives both new values to the readers. No external application arithmetic is executed.*
+_Both dirty cross-reads are asserted, then both writers commit. No serial order of these two transactions gives both new values to the readers. No external application arithmetic is executed._
 
 ```transcript
 A> COMMIT;
@@ -354,7 +354,7 @@ A> UPDATE accounts SET balance = 100;
 Query OK, 2 rows affected
 ```
 
-*After resetting both balances, READ COMMITTED excludes these dirty cross-reads. The two old reads still do not form a serial execution.*
+_After resetting both balances, READ COMMITTED excludes these dirty cross-reads. The two old reads still do not form a serial execution._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -424,7 +424,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- snapshot taken
 (1 row)
 ```
 
-*B commits a change. A keeps READING its stale snapshot…*
+_B commits a change. A keeps READING its stale snapshot…_
 
 ```transcript
 B> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -437,7 +437,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*…but A's UPDATE is a current read: it computes from B's committed 150, not from the snapshot's 100.*
+_…but A's UPDATE is a current read: it computes from B's committed 150, not from the snapshot's 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 50 WHERE id = 1;
@@ -453,9 +453,9 @@ A> COMMIT;
 Query OK
 ```
 
-*A's own write is visible to its later consistent SELECT. The PostgreSQL comparison is in its concurrent-update lesson.*
+_A's own write is visible to its later consistent SELECT. The PostgreSQL comparison is in its concurrent-update lesson._
 
-*If the competing write is NOT yet committed, A first waits on the row lock…*
+_If the competing write is NOT yet committed, A first waits on the row lock…_
 
 ```transcript
 A> BEGIN;
@@ -477,7 +477,7 @@ A> UPDATE accounts SET balance = balance + 50 WHERE id = 1;
 ⏳ A is waiting for a lock…
 ```
 
-*…and proceeds from B's value the moment B commits. No error here either.*
+_…and proceeds from B's value the moment B commits. No error here either._
 
 ```transcript
 B> COMMIT;
@@ -518,7 +518,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*B opts into READ UNCOMMITTED; and sees A's uncommitted 999.*
+_B opts into READ UNCOMMITTED; and sees A's uncommitted 999._
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -540,7 +540,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- a dirty read; A never committed
 (1 row)
 ```
 
-*A rolls back. The 999 B read never became committed.*
+_A rolls back. The 999 B read never became committed._
 
 ```transcript
 A> ROLLBACK;
@@ -574,7 +574,7 @@ B: COMMIT
 A: SELECT → 12, 22 (both B)
 ```
 
-*Two batch jobs reprice the whole catalog concurrently at READ UNCOMMITTED. The dirty-write event would be overwriting A's uncommitted row; a mixed final state is not its definition.*
+_Two batch jobs reprice the whole catalog concurrently at READ UNCOMMITTED. The dirty-write event would be overwriting A's uncommitted row; a mixed final state is not its definition._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -593,7 +593,7 @@ A> UPDATE items SET price = 11 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*B may READ A's uncommitted rows at this level; but it may not overwrite them.*
+_B may READ A's uncommitted rows at this level; but it may not overwrite them._
 
 ```transcript
 B> UPDATE items SET price = 12 WHERE id = 1;
@@ -637,7 +637,7 @@ A: COMMIT
 B: SELECT balance → 110 (999 never committed)
 ```
 
-*A recalculates alice's balance in two steps. B watches at READ UNCOMMITTED.*
+_A recalculates alice's balance in two steps. B watches at READ UNCOMMITTED._
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -674,7 +674,7 @@ B> COMMIT;
 Query OK
 ```
 
-*The committed history is 100 → 110. B read 999 without executing any application action. At READ COMMITTED, B now excludes A's draft 555:*
+_The committed history is 100 → 110. B read 999 without executing any application action. At READ COMMITTED, B now excludes A's draft 555:_
 
 ```transcript
 B> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -719,7 +719,7 @@ B: COMMIT
 A: SELECT balance → 110; one deposit gone
 ```
 
-*Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back.*
+_Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -753,7 +753,7 @@ A> COMMIT;
 Query OK
 ```
 
-*B uses its captured 100 plus 10 in this SQL UPDATE. A has committed; this stale replacement succeeds in the displayed schedule.*
+_B uses its captured 100 plus 10 in this SQL UPDATE. A has committed; this stale replacement succeeds in the displayed schedule._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -769,7 +769,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- two +10 deposits, but only one 
 (1 row)
 ```
 
-*A's deposit vanished without any error. Fixes: atomic UPDATE or SELECT FOR UPDATE; see the lesson.*
+_A's deposit vanished without any error. Fixes: atomic UPDATE or SELECT FOR UPDATE; see the lesson._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/lost-update-read-committed.yaml)</small>
 
@@ -788,7 +788,7 @@ B: COMMIT
 A: SELECT balance → 110; deposit gone, silently
 ```
 
-*The same two +10 deposits; this time at REPEATABLE READ, MySQL's default.*
+_The same two +10 deposits; this time at REPEATABLE READ, MySQL's default._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
@@ -822,7 +822,7 @@ A> COMMIT;
 Query OK
 ```
 
-*B's snapshot predates A's commit; but MySQL's UPDATE acts on the CURRENT row and raises nothing.*
+_B's snapshot predates A's commit; but MySQL's UPDATE acts on the CURRENT row and raises nothing._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -838,7 +838,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- A's deposit is gone; silently, 
 (1 row)
 ```
 
-*PostgreSQL refuses B's write here (SQLSTATE 40001). MySQL does not; don't port that assumption.*
+_PostgreSQL refuses B's write here (SQLSTATE 40001). MySQL does not; don't port that assumption._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/lost-update-repeatable-read.yaml)</small>
 
@@ -867,7 +867,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*While A's transaction is still open, B updates the row and commits.*
+_While A's transaction is still open, B updates the row and commits._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -883,7 +883,7 @@ A> COMMIT;
 Query OK
 ```
 
-*These nonlocking SELECTs did not wait for row locks. The interleaving with UPDATEs makes B wait for A's row lock.*
+_These nonlocking SELECTs did not wait for row locks. The interleaving with UPDATEs makes B wait for A's row lock._
 
 ```transcript
 A> BEGIN;
@@ -924,7 +924,7 @@ B: ⏵ UPDATE id1 = 12 → completes
 C: C reads → 12, 19 (A's 11 already gone)
 ```
 
-*A rewrites both balances and commits. B overwrites one of them. C reads at READ UNCOMMITTED.*
+_A rewrites both balances and commits. B overwrites one of them. C reads at READ UNCOMMITTED._
 
 ```transcript
 C> SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -962,7 +962,7 @@ C> SELECT id, balance FROM accounts ORDER BY id; -- 12 is B's uncommitted draft,
 (2 rows)
 ```
 
-*C never saw the committed state {11, 19}. Half of A was overwritten before C observed it. C's returned rows combine B's draft with A's committed second row. B now finishes:*
+_C never saw the committed state {11, 19}. Half of A was overwritten before C observed it. C's returned rows combine B's draft with A's committed second row. B now finishes:_
 
 ```transcript
 B> UPDATE accounts SET balance = 18 WHERE id = 2;
@@ -982,7 +982,7 @@ C> COMMIT;
 Query OK
 ```
 
-*These READ COMMITTED SELECTs exclude A's uncommitted changes, then include its commit:*
+_These READ COMMITTED SELECTs exclude A's uncommitted changes, then include its commit:_
 
 ```transcript
 C> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -1034,7 +1034,7 @@ B: INSERT order 3 (autocommit)
 A: recount → 3, total 1500; a phantom
 ```
 
-*A runs two SELECTs inside one transaction: a count first, then a count and total.*
+_A runs two SELECTs inside one transaction: a count first, then a count and total._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -1050,7 +1050,7 @@ A> SELECT count(*) AS n FROM orders WHERE amount >= 100;
 (1 row)
 ```
 
-*Between A's two statements, B commits a new order that matches A's WHERE clause.*
+_Between A's two statements, B commits a new order that matches A's WHERE clause._
 
 ```transcript
 B> INSERT INTO orders VALUES (3, 700);
@@ -1066,7 +1066,7 @@ A> COMMIT;
 Query OK
 ```
 
-*A's first SELECT returns count 2; the later SELECT returns count 3 and total 1500. No report publication is executed.*
+_A's first SELECT returns count 2; the later SELECT returns count 3 and total 1500. No report publication is executed._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/phantom-read.yaml)</small>
 
@@ -1083,7 +1083,7 @@ B: COMMIT (transfer done)
 A: read bob → 75 (50 + 75 = 125!)
 ```
 
-*The rule: alice + bob = 100 in each committed state. A models an auditor reading the accounts row by row; B transfers 25 between them mid-audit.*
+_The rule: alice + bob = 100 in each committed state. A models an auditor reading the accounts row by row; B transfers 25 between them mid-audit._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -1120,7 +1120,7 @@ A> COMMIT;
 Query OK
 ```
 
-*Neither row was ever wrong; A read alice BEFORE the transfer and bob AFTER it. The repeated REPEATABLE READ consistent SELECTs use one snapshot; the reader makes no changes of its own:*
+_Neither row was ever wrong; A read alice BEFORE the transfer and bob AFTER it. The repeated REPEATABLE READ consistent SELECTs use one snapshot; the reader makes no changes of its own:_
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
@@ -1184,7 +1184,7 @@ B> UPDATE accounts SET balance = 120 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*The first consistent table read includes B's commit after BEGIN.*
+_The first consistent table read includes B's commit after BEGIN._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -1195,7 +1195,7 @@ A> SELECT id, balance FROM accounts ORDER BY id;
 (2 rows)
 ```
 
-*B changes an existing row AND inserts a new one; both committed instantly.*
+_B changes an existing row AND inserts a new one; both committed instantly._
 
 ```transcript
 B> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -1225,7 +1225,7 @@ A> COMMIT;
 Query OK
 ```
 
-*After COMMIT, this standalone SELECT takes a fresh snapshot.*
+_After COMMIT, this standalone SELECT takes a fresh snapshot._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -1259,7 +1259,7 @@ A> UPDATE items SET value = value * 2 WHERE id = 1; -- row 1: 10 → 20, uncommi
 Query OK, 1 row affected
 ```
 
-*B targets WHERE value = 10. The latest committed version of row 1 still qualifies; but it's locked by A, so B waits.*
+_B targets WHERE value = 10. The latest committed version of row 1 still qualifies; but it's locked by A, so B waits._
 
 ```transcript
 B> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -1272,7 +1272,7 @@ B> UPDATE items SET value = 99 WHERE value = 10;
 ⏳ B is waiting for a lock…
 ```
 
-*A commits. B wakes up and re-checks the row it waited for against the NEW version, where value is 20.*
+_A commits. B wakes up and re-checks the row it waited for against the NEW version, where value is 20._
 
 ```transcript
 A> COMMIT;
@@ -1282,7 +1282,7 @@ Query OK
 Query OK, 0 rows affected
 ```
 
-*0 rows affected; the row slipped away.*
+_0 rows affected; the row slipped away._
 
 ```transcript
 B> COMMIT;
@@ -1391,7 +1391,7 @@ A> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 Query OK
 ```
 
-*A opens a snapshot. B then reshuffles every balance and commits.*
+_A opens a snapshot. B then reshuffles every balance and commits._
 
 ```transcript
 A> BEGIN;
@@ -1414,7 +1414,7 @@ B> COMMIT; -- current data is now 15 and 25
 Query OK
 ```
 
-*A closes every account with balance 20; its snapshot says that's bob. But the DELETE is a current read: it scans the committed 15 and 25, finds nothing, and deletes nothing.*
+_A closes every account with balance 20; its snapshot says that's bob. But the DELETE is a current read: it scans the committed 15 and 25, finds nothing, and deletes nothing._
 
 ```transcript
 A> DELETE FROM accounts WHERE balance = 20;
@@ -1430,7 +1430,7 @@ A> COMMIT;
 Query OK
 ```
 
-*A's DELETE used current rows while its consistent SELECT retained an older snapshot. A locking read must precede the decision and all relevant writers must coordinate; changing a later read alone is not a general repair. See the locking and SERIALIZABLE lessons.*
+_A's DELETE used current rows while its consistent SELECT retained an older snapshot. A locking read must precede the decision and all relevant writers must coordinate; changing a later read alone is not a general repair. See the locking and SERIALIZABLE lessons._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/write-predicate-skew.yaml)</small>
 
@@ -1457,7 +1457,7 @@ B> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 Query OK
 ```
 
-*Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off.*
+_Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off._
 
 ```transcript
 A> BEGIN;
@@ -1479,7 +1479,7 @@ B> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- "two of us; safe fo
 (1 row)
 ```
 
-*Each updates a DIFFERENT row, so there is no write-write conflict to detect.*
+_Each updates a DIFFERENT row, so there is no write-write conflict to detect._
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
@@ -1501,7 +1501,7 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- nobody is on call; 
 (1 row)
 ```
 
-*Each transaction was internally consistent; together they broke the rule. SERIALIZABLE or suitable coordination by all relevant writers can protect it; the next Scenario executes the SERIALIZABLE schedule.*
+_Each transaction was internally consistent; together they broke the rule. SERIALIZABLE or suitable coordination by all relevant writers can protect it; the next Scenario executes the SERIALIZABLE schedule._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/02-isolation/write-skew-rr.yaml)</small>
 
@@ -1528,7 +1528,7 @@ A> SELECT @@innodb_deadlock_detect AS deadlock_detect;
 (1 row)
 ```
 
-*Same story, same statements, same order; only the isolation level differs.*
+_Same story, same statements, same order; only the isolation level differs._
 
 ```transcript
 A> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -1556,21 +1556,21 @@ B> SELECT count(*) AS on_call FROM doctors WHERE on_call;
 (1 row)
 ```
 
-*Those SELECTs took shared locks on the rows they read. A's write now waits for B…*
+_Those SELECTs took shared locks on the rows they read. A's write now waits for B…_
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
 ⏳ A is waiting for a lock…
 ```
 
-*…and B's write closes the cycle. InnoDB detects the deadlock and rolls B back entirely.*
+_…and B's write closes the cycle. InnoDB detects the deadlock and rolls B back entirely._
 
 ```transcript
 B> UPDATE doctors SET on_call = false WHERE name = 'bob'; -- ER_LOCK_DEADLOCK
 ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction
 ```
 
-*B's rollback freed the locks; A's update proceeds.*
+_B's rollback freed the locks; A's update proceeds._
 
 ```transcript
 ⏵ A resumes:
@@ -1586,7 +1586,7 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call; -- the invariant survi
 (1 row)
 ```
 
-*B starts a fresh SERIALIZABLE transaction and repeats the count. With only one doctor remaining, the application declines the update.*
+_B starts a fresh SERIALIZABLE transaction and repeats the count. With only one doctor remaining, the application declines the update._
 
 ```transcript
 B> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -1612,7 +1612,7 @@ A> SELECT name, on_call FROM doctors ORDER BY name;
 (2 rows)
 ```
 
-*A standalone SERIALIZABLE SELECT with autocommit=1 is a nonlocking consistent read here.*
+_A standalone SERIALIZABLE SELECT with autocommit=1 is a nonlocking consistent read here._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL SERIALIZABLE;
@@ -1637,7 +1637,7 @@ A> SELECT count(*) AS on_call FROM doctors WHERE on_call;
 (1 row)
 ```
 
-*With autocommit=0, A's SERIALIZABLE SELECT instead waits for B's row lock.*
+_With autocommit=0, A's SERIALIZABLE SELECT instead waits for B's row lock._
 
 ```transcript
 A> SET autocommit = 0;
@@ -1678,7 +1678,7 @@ B: ⏵ ALTER TABLE … ADD COLUMN → completes
 C: ⏵ SELECT — just a read! → completes
 ```
 
-*A is any long-lived transaction that has touched the table — a report, a stuck job…*
+_A is any long-lived transaction that has touched the table — a report, a stuck job…_
 
 ```transcript
 A> BEGIN;
@@ -1691,14 +1691,14 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*The migration needs an exclusive metadata lock, so it waits for A. Expected. But now —*
+_The migration needs an exclusive metadata lock, so it waits for A. Expected. But now —_
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note varchar(50);
 ⏳ B is waiting for a lock…
 ```
 
-*C's new SELECT queues behind the waiting ALTER in this schedule.*
+_C's new SELECT queues behind the waiting ALTER in this schedule._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -1713,7 +1713,7 @@ M> SELECT state, info FROM performance_schema.processlist
 (2 rows)
 ```
 
-*Only when A ends does the pile-up drain — migration first, then the reads.*
+_Only when A ends does the pile-up drain — migration first, then the reads._
 
 ```transcript
 A> COMMIT;
@@ -1747,7 +1747,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- the same long transaction as be
 (1 row)
 ```
 
-*Same migration — but this time it gives up after a second instead of camping in the queue.*
+_Same migration — but this time it gives up after a second instead of camping in the queue._
 
 ```transcript
 B> SET SESSION lock_wait_timeout = 1;
@@ -1757,7 +1757,7 @@ B> ALTER TABLE accounts ADD COLUMN note varchar(50); -- ER_LOCK_WAIT_TIMEOUT
 ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
 ```
 
-*After the ALTER times out, C reads successfully while A remains open.*
+_After the ALTER times out, C reads successfully while A remains open._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -1770,7 +1770,7 @@ A> COMMIT;
 Query OK
 ```
 
-*Retry the migration when it can actually get the lock — now it sails through.*
+_Retry the migration when it can actually get the lock — now it sails through._
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note varchar(50);
@@ -1791,7 +1791,7 @@ A: COMMIT
 B: ⏵ same lock request → completes
 ```
 
-*Both transfers grab *all* their row locks up front, ordered by id.*
+_Both transfers grab *all* their row locks up front, ordered by id._
 
 ```transcript
 A> BEGIN;
@@ -1811,7 +1811,7 @@ B> SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
 ⏳ B is waiting for a lock…
 ```
 
-*In this schedule B waits before holding any record lock A needs.*
+_In this schedule B waits before holding any record lock A needs._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 10 WHERE id = 1;
@@ -1862,7 +1862,7 @@ B: needs alice (id=1) ← 1213 Deadlock found when trying to get lock
 A: ⏵ needs bob (id=2) → completes
 ```
 
-*A transfers 10 from alice to bob; B transfers 25 from bob to alice.*
+_A transfers 10 from alice to bob; B transfers 25 from bob to alice._
 
 ```transcript
 A> BEGIN;
@@ -1878,21 +1878,21 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2; -- B locks bob
 Query OK, 1 row affected
 ```
 
-*A now needs bob's row (B has it) — it waits.*
+_A now needs bob's row (B has it) — it waits._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 2;
 ⏳ A is waiting for a lock…
 ```
 
-*B now needs alice's row (A has it). A waits for B, B waits for A: a cycle.*
+_B now needs alice's row (A has it). A waits for B, B waits for A: a cycle._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1; -- ER_LOCK_DEADLOCK — B's whole transaction is rolled back…
 ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction
 ```
 
-*The victim's abort frees bob's row, so A's stuck UPDATE completes.*
+_The victim's abort frees bob's row, so A's stuck UPDATE completes._
 
 ```transcript
 ⏵ A resumes:
@@ -1934,7 +1934,7 @@ A> INSERT INTO orders VALUES (1, 1); -- FK check takes an S lock on customers ro
 Query OK, 1 row affected
 ```
 
-*InnoDB has no key-share granularity: B's harmless balance update needs an X lock and waits.*
+_InnoDB has no key-share granularity: B's harmless balance update needs an X lock and waits._
 
 ```transcript
 B> UPDATE customers SET balance = 50 WHERE id = 1;
@@ -1947,7 +1947,7 @@ Query OK
 Query OK, 1 row affected
 ```
 
-*With this RESTRICT foreign key and committed child, the parent DELETE fails with 1451.*
+_With this RESTRICT foreign key and committed child, the parent DELETE fails with 1451._
 
 ```transcript
 B> DELETE FROM customers WHERE id = 1; -- ER_ROW_IS_REFERENCED_2
@@ -1986,7 +1986,7 @@ A> SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
 (1 row)
 ```
 
-*B's consistent SELECT does not request a record lock and completes while A holds its lock.*
+_B's consistent SELECT does not request a record lock and completes while A holds its lock._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1;
@@ -1996,7 +1996,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Writing to it is another story: B's UPDATE must wait for A.*
+_Writing to it is another story: B's UPDATE must wait for A._
 
 ```transcript
 B> UPDATE accounts SET balance = balance - 10 WHERE id = 1;
@@ -2035,7 +2035,7 @@ A: same read, READ COMMITTED
 B: INSERT slot 17 — no wait
 ```
 
-*A runs the classic "hold the range while I decide" query. Slots 10 and 20 exist; 11–19 is a gap — nothing there to lock. Or is there?*
+_A runs the classic "hold the range while I decide" query. Slots 10 and 20 exist; 11–19 is a gap — nothing there to lock. Or is there?_
 
 ```transcript
 A> BEGIN;
@@ -2049,7 +2049,7 @@ A> SELECT slot FROM bookings WHERE slot BETWEEN 10 AND 20 FOR UPDATE;
 (2 rows)
 ```
 
-*B books slot 15. No such row exists — yet the INSERT blocks.*
+_B books slot 15. No such row exists — yet the INSERT blocks._
 
 ```transcript
 B> BEGIN;
@@ -2074,7 +2074,7 @@ B> COMMIT;
 Query OK
 ```
 
-*Same story at READ COMMITTED: the locking read locks only the three rows it found — the gaps stay free.*
+_Same story at READ COMMITTED: the locking read locks only the three rows it found — the gaps stay free._
 
 ```transcript
 A> SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -2127,7 +2127,7 @@ A: COMMIT
 B: ⏵ FOR SHARE (S) — vs X → completes
 ```
 
-*Two FOR SHARE locks on the same row coexist happily…*
+_Two FOR SHARE locks on the same row coexist happily…_
 
 ```transcript
 A> BEGIN;
@@ -2152,7 +2152,7 @@ B> COMMIT;
 Query OK
 ```
 
-*…but a FOR SHARE still blocks a plain UPDATE (which needs an X lock).*
+_…but a FOR SHARE still blocks a plain UPDATE (which needs an X lock)._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -2165,7 +2165,7 @@ Query OK
 Query OK, 1 row affected
 ```
 
-*An X record lock conflicts with FOR SHARE's S request; this locking reader waits.*
+_An X record lock conflicts with FOR SHARE's S request; this locking reader waits._
 
 ```transcript
 A> BEGIN;
@@ -2187,7 +2187,7 @@ Query OK
 (1 row)
 ```
 
-*The S/X record-lock contract is documented in the MySQL 8.4 locking manual; gap locks have different compatibility.*
+_The S/X record-lock contract is documented in the MySQL 8.4 locking manual; gap locks have different compatibility._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/03-locking/lock-mode-matrix.yaml)</small>
 
@@ -2217,7 +2217,7 @@ B> UPDATE accounts SET balance = balance + 10 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*A fourth session, M, can watch the wait live.*
+_A fourth session, M, can watch the wait live._
 
 ```transcript
 M> SELECT waiting_pid, blocking_pid FROM sys.innodb_lock_waits;
@@ -2230,7 +2230,7 @@ C> UPDATE accounts SET balance = balance + 100 WHERE id = 1;
 ⏳ C is waiting for a lock…
 ```
 
-*A commits — the waiters drain. (InnoDB's CATS scheduler does not promise strict FIFO order; this run checks both completions, not their order.)*
+_A commits — the waiters drain. (InnoDB's CATS scheduler does not promise strict FIFO order; this run checks both completions, not their order.)_
 
 ```transcript
 A> COMMIT;
@@ -2286,14 +2286,14 @@ B> UPDATE accounts SET balance = 125 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*B queues for the row lock like anyone else — but gives up after a second.*
+_B queues for the row lock like anyone else — but gives up after a second._
 
 ```transcript
 B> UPDATE accounts SET balance = 300 WHERE id = 1; -- ER_LOCK_WAIT_TIMEOUT, raised after the timeout
 ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
 ```
 
-*B's earlier change survives, and C still waits for B's lock on bob.*
+_B's earlier change survives, and C still waits for B's lock on bob._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 2;
@@ -2318,7 +2318,7 @@ C> SELECT balance FROM accounts WHERE id = 2;
 (1 row)
 ```
 
-*After A commits, B can retry the failed update as a new autocommit statement.*
+_After A commits, B can retry the failed update as a new autocommit statement._
 
 ```transcript
 A> COMMIT;
@@ -2349,7 +2349,7 @@ A> UPDATE accounts SET balance = 200 WHERE id = 1;
 Query OK, 1 row affected
 ```
 
-*This existing PRIMARY-key UPDATE shows a table IX lock and an exclusive record lock.*
+_This existing PRIMARY-key UPDATE shows a table IX lock and an exclusive record lock._
 
 ```transcript
 M> SELECT object_name, index_name, lock_type, lock_mode, lock_status, lock_data
@@ -2416,7 +2416,7 @@ B> SELECT id FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- ER_LOCK_NOWAIT, no
 ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
 ```
 
-*Once A is done, the same statement succeeds.*
+_Once A is done, the same statement succeeds._
 
 ```transcript
 A> COMMIT;
@@ -2445,7 +2445,7 @@ A: ROLLBACK → job 1 lock released
 D: grabs job 1
 ```
 
-*Four sessions issue the same query in the order shown, with A, B, and C retaining their locks.*
+_Four sessions issue the same query in the order shown, with A, B, and C retaining their locks._
 
 ```transcript
 A> BEGIN;
@@ -2476,14 +2476,14 @@ C> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*D finds no available row; the table still contains the locked jobs.*
+_D finds no available row; the table still contains the locked jobs._
 
 ```transcript
 D> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 Empty set
 ```
 
-*A explicitly rolls back, releasing its job-row lock. No crash is injected.*
+_A explicitly rolls back, releasing its job-row lock. No crash is injected._
 
 ```transcript
 A> ROLLBACK;
@@ -2517,7 +2517,7 @@ R: R still sees v=0
 R: COMMIT → purge can drain it
 ```
 
-*R opens a read view — and then does nothing.*
+_R opens a read view — and then does nothing._
 
 ```transcript
 R> BEGIN;
@@ -2530,7 +2530,7 @@ R> SELECT v FROM counters;
 (1 row)
 ```
 
-*Meanwhile the application hums along: 200 small transactions, each updating one row and committing. Every one of them must keep its undo — R's old read view prevents purge from advancing past the retained history.*
+_Meanwhile the application hums along: 200 small transactions, each updating one row and committing. Every one of them must keep its undo — R's old read view prevents purge from advancing past the retained history._
 
 ```transcript
 A> CALL bump(200); -- 200 committed single-row updates
@@ -2552,7 +2552,7 @@ R> COMMIT;
 Query OK
 ```
 
-*R's commit removes its read-view retention requirement. Background purge and other readers determine later cleanup; this run does not wait for or assert history-list drainage.*
+_R's commit removes its read-view retention requirement. Background purge and other readers determine later cleanup; this run does not wait for or assert history-list drainage._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/04-mvcc/history-list-length.yaml)</small>
 
@@ -2574,7 +2574,7 @@ R> BEGIN;
 Query OK
 ```
 
-*R has "begun" — but hasn't read anything. A commits a change meanwhile.*
+_R has "begun" — but hasn't read anything. A commits a change meanwhile._
 
 ```transcript
 A> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -2590,7 +2590,7 @@ R> COMMIT;
 Query OK
 ```
 
-*START TRANSACTION WITH CONSISTENT SNAPSHOT moves the snapshot to the start:*
+_START TRANSACTION WITH CONSISTENT SNAPSHOT moves the snapshot to the start:_
 
 ```transcript
 R> START TRANSACTION WITH CONSISTENT SNAPSHOT;
@@ -2606,7 +2606,7 @@ R> SELECT balance FROM accounts WHERE id = 1; -- this time the read view predate
 (1 row)
 ```
 
-*The documented nonlocking read-only optimization avoids a persistent transaction ID. This build exposes a placeholder above 2^48 for R; that numeric representation is not a public format guarantee.*
+_The documented nonlocking read-only optimization avoids a persistent transaction ID. This build exposes a placeholder above 2^48 for R; that numeric representation is not a public format guarantee._
 
 ```transcript
 A> SELECT CAST(trx_id AS UNSIGNED) > 281474976710656 AS placeholder_id FROM information_schema.innodb_trx; -- R is the only open transaction; this build reports an ID above 2^48
@@ -2657,7 +2657,7 @@ R> SELECT id, balance FROM accounts ORDER BY id; -- the read view opens here
 (3 rows)
 ```
 
-*A deletes and commits all three rows; its current SELECT counts zero, without inspecting physical storage.*
+_A deletes and commits all three rows; its current SELECT counts zero, without inspecting physical storage._
 
 ```transcript
 A> DELETE FROM accounts;
@@ -2670,7 +2670,7 @@ A> SELECT count(*) AS remaining FROM accounts;
 (1 row)
 ```
 
-*R's SELECT still returns three rows. The MySQL multi-versioning manual explains this using undo reconstruction; the SELECT asserts visibility, not a count of internal reconstruction operations.*
+_R's SELECT still returns three rows. The MySQL multi-versioning manual explains this using undo reconstruction; the SELECT asserts visibility, not a count of internal reconstruction operations._
 
 ```transcript
 R> SELECT id, balance FROM accounts ORDER BY id; -- the prior read view still returns the original rows
@@ -2708,7 +2708,7 @@ A: RELEASE_LOCK
 B: GET_LOCK → held
 ```
 
-*Two deploy runners must not migrate the same database at once. They agree the name 'migration' means "migration in progress".*
+_Two deploy runners must not migrate the same database at once. They agree the name 'migration' means "migration in progress"._
 
 ```transcript
 A> SELECT GET_LOCK('migration', 0) AS got_it;
@@ -2724,7 +2724,7 @@ B> SELECT GET_LOCK('migration', 0) AS got_it; -- timeout 0 — an instant answer
 (1 row)
 ```
 
-*A positive timeout waits, but only that long. B gives it one second:*
+_A positive timeout waits, but only that long. B gives it one second:_
 
 ```transcript
 B> SELECT GET_LOCK('migration', 1) AS got_it; -- A still holds it — B gets 0 after the deadline instead of an error
@@ -2740,7 +2740,7 @@ B> SELECT IS_FREE_LOCK('migration') AS free; -- you can ask without trying to ta
 (1 row)
 ```
 
-*Advisory locks ignore transaction boundaries entirely — COMMIT releases nothing.*
+_Advisory locks ignore transaction boundaries entirely — COMMIT releases nothing._
 
 ```transcript
 A> BEGIN;
@@ -2801,7 +2801,7 @@ B: COMMIT
 A: count bobs → 2 — the "impossible" duplicate
 ```
 
-*The same person double-clicks 'Sign up'. Two app servers each run: check, then insert.*
+_The same person double-clicks 'Sign up'. Two app servers each run: check, then insert._
 
 ```transcript
 A> BEGIN;
@@ -2823,7 +2823,7 @@ B> SELECT count(*) AS existing FROM signups WHERE email = 'bob@example.com'; -- 
 (1 row)
 ```
 
-*Both checks passed, so both insert. Nothing blocks, nothing errors.*
+_Both checks passed, so both insert. Nothing blocks, nothing errors._
 
 ```transcript
 A> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -2887,7 +2887,7 @@ A> SELECT quantity FROM stock WHERE id = 1;
 (1 row)
 ```
 
-*Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule.*
+_Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule._
 
 ```transcript
 B> BEGIN;
@@ -2913,7 +2913,7 @@ A> SELECT quantity FROM stock WHERE id = 1;
 - engine: mysql (MySQL 8.4.13)
 - claim: In this single-row InnoDB REPEATABLE READ schedule, the second arithmetic UPDATE waits for the first writer's commit and computes from 110; both deposits survive with a final balance of 120.
 
-*Same two +10 deposits that lost an update in chapter 2 — but the math moved into the UPDATE itself.*
+_Same two +10 deposits that lost an update in chapter 2 — but the math moved into the UPDATE itself._
 
 ```transcript
 A> BEGIN;
@@ -2935,7 +2935,7 @@ B> UPDATE accounts SET balance = balance + 10 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*No stale read exists to write back: B waits for A's row lock, then computes from the committed 110.*
+_No stale read exists to write back: B waits for A's row lock, then computes from the committed 110._
 
 ```transcript
 A> COMMIT;
@@ -2967,7 +2967,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- both deposits survived
 - engine: mysql (MySQL 8.4.13)
 - claim: In this single-row InnoDB REPEATABLE READ schedule, both writers use SELECT ... FOR UPDATE inside their transactions. B waits, reads 110 after A commits, and the final balance is 120.
 
-*The app must apply business rules to the balance in code — so it locks the row while it reads.*
+_The app must apply business rules to the balance in code — so it locks the row while it reads._
 
 ```transcript
 A> BEGIN;
@@ -2992,7 +2992,7 @@ A> COMMIT;
 Query OK
 ```
 
-*B's locking read waited for A's commit and returns 110. No prior plain-read snapshot is established for B here.*
+_B's locking read waited for A's commit and returns 110. No prior plain-read snapshot is established for B here._
 
 ```transcript
 ⏵ B resumes:
@@ -3021,7 +3021,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- both deposits survived
 - engine: mysql (MySQL 8.4.13)
 - claim: In this InnoDB REPEATABLE READ schedule, B's stale version predicate affects 0 rows. B rolls back and retries from version 2 in a fresh transaction; the final balance is 120 and version is 3.
 
-*Both sessions read balance and version without a locking read. The UPDATEs still acquire write locks.*
+_Both sessions read balance and version without a locking read. The UPDATEs still acquire write locks._
 
 ```transcript
 A> BEGIN;
@@ -3043,7 +3043,7 @@ B> SELECT balance, version FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Every write bumps the version and only matches the version it read.*
+_Every write bumps the version and only matches the version it read._
 
 ```transcript
 A> UPDATE accounts SET balance = 100 + 10, version = version + 1
@@ -3058,7 +3058,7 @@ B> UPDATE accounts SET balance = 100 + 10, version = version + 1
 Query OK, 0 rows affected
 ```
 
-*Zero affected rows is the signal to retry: roll back, re-read, write against the new version.*
+_Zero affected rows is the signal to retry: roll back, re-read, write against the new version._
 
 ```transcript
 B> ROLLBACK;
@@ -3094,7 +3094,7 @@ A> SELECT balance, version FROM accounts WHERE id = 1; -- both deposits survived
 - engine: mysql (MySQL 8.4.13)
 - claim: With retained primary keys and CLIENT_FOUND_ROWS absent, a committed duplicate and an in-flight duplicate each affect 0 rows after the original commits. The asserted balances show one database charge for each of the two keys; network response loss and remote charges are not executed.
 
-*The client sends 'charge $30' with idempotency key req-42. Server A processes it.*
+_The client sends 'charge $30' with idempotency key req-42. Server A processes it._
 
 ```transcript
 A> BEGIN;
@@ -3111,7 +3111,7 @@ A> COMMIT;
 Query OK
 ```
 
-*Model a same-key retry after commit. No network failure or application response is executed; B reads the stored amount.*
+_Model a same-key retry after commit. No network failure or application response is executed; B reads the stored amount._
 
 ```transcript
 B> BEGIN;
@@ -3137,7 +3137,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- charged exactly once
 (1 row)
 ```
 
-*The nasty case: the retry arrives while the original is still in flight, uncommitted.*
+_The nasty case: the retry arrives while the original is still in flight, uncommitted._
 
 ```transcript
 A> BEGIN;
@@ -3155,7 +3155,7 @@ B> INSERT INTO payments VALUES ('req-99', 25)
 ⏳ B is waiting for a lock…
 ```
 
-*The unique index parks the retry until the original decides. A commits — the retry absorbs to 0 rows.*
+_The unique index parks the retry until the original decides. A commits — the retry absorbs to 0 rows._
 
 ```transcript
 A> COMMIT;
@@ -3165,7 +3165,7 @@ Query OK
 Query OK, 0 rows affected
 ```
 
-*This in-flight duplicate affects 0 rows after A commits. No additional balance update is issued.*
+_This in-flight duplicate affects 0 rows after A commits. No additional balance update is issued._
 
 ```transcript
 A> SELECT balance FROM accounts WHERE id = 1; -- 100 - 30 - 25: every charge applied exactly once
@@ -3182,7 +3182,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- 100 - 30 - 25: every charge app
 - engine: mysql (MySQL 8.4.13)
 - claim: This CREATE INDEX implicitly commits the preceding InnoDB INSERT: B sees the order before A issues COMMIT, and a later ROLLBACK leaves it visible. This is one listed implicit-commit statement, not every kind of DDL.
 
-*A migration script wraps its work in a transaction, believing that makes it atomic: insert data, add an index, and if anything fails — roll back.*
+_A migration script wraps its work in a transaction, believing that makes it atomic: insert data, add an index, and if anything fails — roll back._
 
 ```transcript
 A> BEGIN;
@@ -3207,7 +3207,7 @@ B> SELECT count(*) AS visible FROM orders; -- A never said COMMIT. The CREATE IN
 (1 row)
 ```
 
-*A now explicitly rolls back. No migration exception is injected.*
+_A now explicitly rolls back. No migration exception is injected._
 
 ```transcript
 A> ROLLBACK;
@@ -3220,7 +3220,7 @@ B> SELECT count(*) AS visible FROM orders; -- rolled back nothing — the INSERT
 (1 row)
 ```
 
-*CREATE INDEX has already committed the INSERT. Check the manual's implicit-commit list and exceptions before relying on a migration wrapper; this schedule does not execute every DDL statement.*
+_CREATE INDEX has already committed the INSERT. Check the manual's implicit-commit list and exceptions before relying on a migration wrapper; this schedule does not execute every DDL statement._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/05-patterns/implicit-commit.yaml)</small>
 
@@ -3241,7 +3241,7 @@ B: COMMIT
 A: both jobs done
 ```
 
-*Two sessions select the lowest available queued id under a row lock. Only database job-state changes are executed.*
+_Two sessions select the lowest available queued id under a row lock. Only database job-state changes are executed._
 
 ```transcript
 A> BEGIN;
@@ -3265,7 +3265,7 @@ B> SELECT id, task FROM jobs WHERE state = 'queued'
 (1 row)
 ```
 
-*A marks job 1 done and commits. B explicitly rolls back, releasing its claim on job 2.*
+_A marks job 1 done and commits. B explicitly rolls back, releasing its claim on job 2._
 
 ```transcript
 A> UPDATE jobs SET state = 'done' WHERE id = 1;
@@ -3278,7 +3278,7 @@ B> ROLLBACK;
 Query OK
 ```
 
-*B starts a new transaction and selects job 2 again. No restarted process or external task execution is observed.*
+_B starts a new transaction and selects job 2 again. No restarted process or external task execution is observed._
 
 ```transcript
 B> BEGIN;
@@ -3319,7 +3319,7 @@ A: COMMIT
 B: ⏵ INSERT bob (duplicate) ← 1062 Duplicate entry 'bob@example.com' for key 'signups.email'
 ```
 
-*Same double-click as the previous lesson, but now the table has UNIQUE (email).*
+_Same double-click as the previous lesson, but now the table has UNIQUE (email)._
 
 ```transcript
 A> BEGIN;
@@ -3329,7 +3329,7 @@ A> INSERT INTO signups (email) VALUES ('bob@example.com');
 Query OK, 1 row affected
 ```
 
-*B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction.*
+_B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction._
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -3344,7 +3344,7 @@ ERROR 1062 (23000): Duplicate entry 'bob@example.com' for key 'signups.email'
 
 *ER_DUP_ENTRY — the race is now loud instead of silent.*
 
-*ON DUPLICATE KEY UPDATE makes the duplicate do something useful instead of erroring:*
+_ON DUPLICATE KEY UPDATE makes the duplicate do something useful instead of erroring:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')
@@ -3358,7 +3358,7 @@ B> SELECT email, attempts FROM signups; -- one row, and it counted the duplicate
 (1 row)
 ```
 
-*INSERT IGNORE skips this duplicate with 0 affected rows. The manual documents other ignorable errors too, not every error. An upsert reacts to any conflicting primary or unique key, not a named conflict target.*
+_INSERT IGNORE skips this duplicate with 0 affected rows. The manual documents other ignorable errors too, not every error. An upsert reacts to any conflicting primary or unique key, not a named conflict target._
 
 ```transcript
 B> INSERT IGNORE INTO signups (email) VALUES ('bob@example.com');
@@ -3380,7 +3380,7 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*B holds bob. A locks alice, then wants bob — and blocks. B then wants alice: a cycle.*
+_B holds bob. A locks alice, then wants bob — and blocks. B then wants alice: a cycle._
 
 ```transcript
 A> BEGIN;
@@ -3408,7 +3408,7 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2;
 Query OK, 1 row affected
 ```
 
-*Attempt 2 is a brand-new transaction. A is done — B's transfer sails through.*
+_Attempt 2 is a brand-new transaction. A is done — B's transfer sails through._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1;
@@ -3481,7 +3481,7 @@ B> SELECT body, version FROM documents WHERE id = 1;
 (1 row)
 ```
 
-*Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit.*
+_Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit._
 
 ```transcript
 B> BEGIN;
@@ -3507,7 +3507,7 @@ A> SELECT body, version FROM documents WHERE id = 1;
 - engine: mysql (MySQL 8.4.13)
 - claim: Two modeled failure windows leave mismatched records: a committed order with no stand-in event, then an autocommitted stand-in event whose order fails with 3819. The broker is a local table, not an observed delivery service.
 
-*Attempt 1 — write, then publish. The order commits…*
+_Attempt 1 — write, then publish. The order commits…_
 
 ```transcript
 App> BEGIN;
@@ -3520,7 +3520,7 @@ App> COMMIT;
 Query OK
 ```
 
-*The stand-in publish is omitted after commit. This models a failure window without killing a process.*
+_The stand-in publish is omitted after commit. This models a failure window without killing a process._
 
 ```transcript
 App> SELECT (SELECT count(*) FROM orders) AS orders,
@@ -3531,21 +3531,21 @@ App> SELECT (SELECT count(*) FROM orders) AS orders,
 (1 row)
 ```
 
-*Attempt 2 writes a stand-in event in autocommit before attempting the order.*
+_Attempt 2 writes a stand-in event in autocommit before attempting the order._
 
 ```transcript
 App> INSERT INTO broker VALUES ('order_placed: order 2');
 Query OK, 1 row affected
 ```
 
-*The order INSERT fails its CHECK constraint with 3819. No timeout or crash is injected.*
+_The order INSERT fails its CHECK constraint with 3819. No timeout or crash is injected._
 
 ```transcript
 App> INSERT INTO orders VALUES (2, 'mallory', -5); -- ER_CHECK_CONSTRAINT_VIOLATED
 ERROR 3819 (HY000): Check constraint 'orders_chk_1' is violated.
 ```
 
-*The stand-in event exists without order 2. No downstream processing is observed.*
+_The stand-in event exists without order 2. No downstream processing is observed._
 
 ```transcript
 App> SELECT (SELECT count(*) FROM orders WHERE id = 2) AS orders,
@@ -3563,7 +3563,7 @@ App> SELECT (SELECT count(*) FROM orders WHERE id = 2) AS orders,
 - engine: mysql (MySQL 8.4.13)
 - claim: In this single-database saga model, Reader sees the committed flight reservation between steps. The hotel UPDATE affects 0 rows; a new local compensation restores seats to 5, which Reader observes after commit.
 
-*Step 1 — book the flight. A local transaction, committed immediately.*
+_Step 1 — book the flight. A local transaction, committed immediately._
 
 ```transcript
 Saga> BEGIN;
@@ -3582,7 +3582,7 @@ Saga> COMMIT;
 Query OK
 ```
 
-*This autocommit Reader sees the committed flight reservation between steps. Local transaction isolation still applies.*
+_This autocommit Reader sees the committed flight reservation between steps. Local transaction isolation still applies._
 
 ```transcript
 Reader> SELECT seats FROM flights WHERE id = 1;
@@ -3592,7 +3592,7 @@ Reader> SELECT seats FROM flights WHERE id = 1;
 (1 row)
 ```
 
-*Step 2 — book the hotel. No rooms left: the step fails as a business outcome, not an error.*
+_Step 2 — book the hotel. No rooms left: the step fails as a business outcome, not an error._
 
 ```transcript
 Saga> BEGIN;
@@ -3605,7 +3605,7 @@ Saga> ROLLBACK;
 Query OK
 ```
 
-*Step 1 already committed — there is nothing a ROLLBACK could undo. The saga runs a COMPENSATING transaction: a new forward transaction that reverses the booking.*
+_Step 1 already committed — there is nothing a ROLLBACK could undo. The saga runs a COMPENSATING transaction: a new forward transaction that reverses the booking._
 
 ```transcript
 Saga> BEGIN;
@@ -3637,7 +3637,7 @@ Reader> SELECT seats FROM flights WHERE id = 1;
 - engine: mysql (MySQL 8.4.13)
 - claim: The committed attempt retains both order and outbox row; the rolled-back attempt retains neither. Rolling back the relay's DELETE makes the event selectable again, then a committed DELETE empties the outbox. No external publication, receiver effect, or process crash is executed.
 
-*The order and its event are written in ONE transaction — both land in the same database.*
+_The order and its event are written in ONE transaction — both land in the same database._
 
 ```transcript
 App> BEGIN;
@@ -3659,7 +3659,7 @@ App> SELECT id FROM orders ORDER BY id;
 (1 row)
 ```
 
-*The second attempt explicitly rolls back. The next SELECTs assert that only order 1 and its outbox row remain.*
+_The second attempt explicitly rolls back. The next SELECTs assert that only order 1 and its outbox row remain._
 
 ```transcript
 App> BEGIN;
@@ -3687,7 +3687,7 @@ App> SELECT id, event FROM outbox ORDER BY id;
 (1 row)
 ```
 
-*A relay claims the event exactly like a chapter-5 job-queue worker…*
+_A relay claims the event exactly like a chapter-5 job-queue worker…_
 
 ```transcript
 Relay> BEGIN;
@@ -3700,7 +3700,7 @@ Relay> SELECT id, event FROM outbox ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*The relay deletes the row and explicitly rolls back. Publication is omitted; no HTTP call or crash is executed.*
+_The relay deletes the row and explicitly rolls back. Publication is omitted; no HTTP call or crash is executed._
 
 ```transcript
 Relay> DELETE FROM outbox WHERE id = 1;
@@ -3710,7 +3710,7 @@ Relay> ROLLBACK;
 Query OK
 ```
 
-*The rolled-back DELETE leaves the event available for reselection. A later relay transaction selects and deletes it again. This establishes database reselection, not redelivery to a recipient.*
+_The rolled-back DELETE leaves the event available for reselection. A later relay transaction selects and deletes it again. This establishes database reselection, not redelivery to a recipient._
 
 ```transcript
 Relay> BEGIN;
@@ -3753,7 +3753,7 @@ A> SELECT @@session.xa_detach_on_prepare AS detached;
 (1 row)
 ```
 
-*A is one participant in a distributed transfer. It does its work, then PREPARES — phase one.*
+_A is one participant in a distributed transfer. It does its work, then PREPARES — phase one._
 
 ```transcript
 A> XA START 'transfer-42';
@@ -3769,7 +3769,7 @@ A> XA PREPARE 'transfer-42';
 Query OK
 ```
 
-*XA PREPARE detached the transaction from the session: A itself no longer sees its own change.*
+_XA PREPARE detached the transaction from the session: A itself no longer sees its own change._
 
 ```transcript
 A> SELECT balance FROM accounts WHERE id = 1;
@@ -3785,14 +3785,14 @@ M> XA RECOVER;
 (1 row)
 ```
 
-*The prepared transaction still holds its row locks — with no session attached.*
+_The prepared transaction still holds its row locks — with no session attached._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- ER_LOCK_NOWAIT
 ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
 ```
 
-*M kills participant session A. No Transaction Manager process is modeled.*
+_M kills participant session A. No Transaction Manager process is modeled._
 
 ```transcript
 M> CALL kill_session('A');
@@ -3802,7 +3802,7 @@ A> SELECT 1;
 ERROR ERR_MYSQL_CONNECTION_CLOSED (HY000): Connection closed
 ```
 
-*A's session is gone. XA RECOVER still lists the prepared branch and B's NOWAIT read still fails. Server restart is not tested here.*
+_A's session is gone. XA RECOVER still lists the prepared branch and B's NOWAIT read still fails. Server restart is not tested here._
 
 ```transcript
 M> XA RECOVER;
@@ -3815,7 +3815,7 @@ B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT;
 ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
 ```
 
-*Phase two: B, another permitted connection, commits this detached branch by XID.*
+_Phase two: B, another permitted connection, commits this detached branch by XID._
 
 ```transcript
 B> XA COMMIT 'transfer-42';
@@ -3857,7 +3857,7 @@ M> SELECT status FROM information_schema.INNODB_METRICS WHERE name = 'lock_deadl
 (1 row)
 ```
 
-*The same two opposite-order transfers as chapter 3 — one will be the victim.*
+_The same two opposite-order transfers as chapter 3 — one will be the victim._
 
 ```transcript
 A> BEGIN;
@@ -3885,7 +3885,7 @@ A> COMMIT;
 Query OK
 ```
 
-*The detected deadlock is also visible as a counter delta in this run:*
+_The detected deadlock is also visible as a counter delta in this run:_
 
 ```transcript
 M> SELECT im.count - b.n >= 1 AS deadlocks_since_snapshot
@@ -3915,7 +3915,7 @@ A> SELECT @@session.transaction_isolation AS isolation_level;
 (1 row)
 ```
 
-*A starts a 'quick report'… and never gets around to committing.*
+_A starts a 'quick report'… and never gets around to committing._
 
 ```transcript
 A> BEGIN;
@@ -3928,7 +3928,7 @@ A> SELECT count(*) AS orders FROM orders;
 (1 row)
 ```
 
-*Detector 1: the oldest tagged transaction, its owner, and a lower bound on its age.*
+_Detector 1: the oldest tagged transaction, its owner, and a lower bound on its age._
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, t.trx_state,
@@ -3944,7 +3944,7 @@ M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, t.trx_state,
 (1 row)
 ```
 
-*Detector 2 — transactions whose session is idle (command Sleep) while holding them open:*
+_Detector 2 — transactions whose session is idle (command Sleep) while holding them open:_
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, p.command
@@ -3959,7 +3959,7 @@ M> SELECT CAST(sn.variable_value AS CHAR) AS session_name, p.command
 (1 row)
 ```
 
-*Detector 3: A has modified no rows. This observation does not identify a purge blocker or rely on an implementation-specific transaction ID.*
+_Detector 3: A has modified no rows. This observation does not identify a purge blocker or rely on an implementation-specific transaction ID._
 
 ```transcript
 M> SELECT t.trx_rows_modified AS rows_modified
@@ -3992,7 +3992,7 @@ R> SELECT @@session.transaction_isolation AS isolation_level;
 (1 row)
 ```
 
-*R opens a read view and goes quiet; the write workload keeps humming.*
+_R opens a read view and goes quiet; the write workload keeps humming._
 
 ```transcript
 R> BEGIN;
@@ -4008,7 +4008,7 @@ A> CALL bump(150); -- 150 committed single-row transactions
 Query OK
 ```
 
-*Check 1: the history-list metric is at least 150 in this schedule.*
+_Check 1: the history-list metric is at least 150 in this schedule._
 
 ```transcript
 M> SELECT count >= 150 AS history_backlog
@@ -4019,7 +4019,7 @@ M> SELECT count >= 150 AS history_backlog
 (1 row)
 ```
 
-*Check 2: find the oldest tagged transaction, a candidate for investigation.*
+_Check 2: find the oldest tagged transaction, a candidate for investigation._
 
 ```transcript
 M> SELECT CAST(sn.variable_value AS CHAR) AS session_name,
@@ -4051,7 +4051,7 @@ R> COMMIT;
 Query OK
 ```
 
-*R releases its read view; background purge and other readers determine later cleanup, which is not asserted here.*
+_R releases its read view; background purge and other readers determine later cleanup, which is not asserted here._
 
 <small>Verified against MySQL 8.4.13 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/mysql/08-production/history-list-health.yaml)</small>
 
@@ -4098,7 +4098,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 ERROR ERR_MYSQL_CONNECTION_CLOSED (HY000): Connection closed
 ```
 
-*The app discovers the corpse on its next statement — and the uncommitted UPDATE is gone.*
+_The app discovers the corpse on its next statement — and the uncommitted UPDATE is gone._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1; -- rolled back with the session
@@ -4126,7 +4126,7 @@ M: KILL A
 B: ⏵ UPDATE balance = 300 → completes
 ```
 
-*A updates a row and then… goes to lunch. The transaction stays open.*
+_A updates a row and then… goes to lunch. The transaction stays open._
 
 ```transcript
 A> BEGIN;
@@ -4142,7 +4142,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*Someone pages you: 'updates are hanging'. This is the query you paste:*
+_Someone pages you: 'updates are hanging'. This is the query you paste:_
 
 ```transcript
 M> SELECT w.waiting_pid, w.waiting_query,
@@ -4162,7 +4162,7 @@ M> CALL kill_session('A');
 Query OK
 ```
 
-*A's transaction dies and rolls back; B gets the lock and finishes at last.*
+_A's transaction dies and rolls back; B gets the lock and finishes at last._
 
 ```transcript
 ⏵ B resumes:
@@ -4196,14 +4196,14 @@ A> SELECT 1 / 0; -- division_by_zero
 ERROR:  22012: division by zero
 ```
 
-*The transaction is now aborted. Even a perfectly innocent statement is refused.*
+_The transaction is now aborted. Even a perfectly innocent statement is refused._
 
 ```transcript
 A> SELECT 1 AS innocent; -- in_failed_sql_transaction
 ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block
 ```
 
-*This first transaction uses full ROLLBACK. The next transaction checks COMMIT after an error; savepoint recovery has its own Scenario.*
+_This first transaction uses full ROLLBACK. The next transaction checks COMMIT after an error; savepoint recovery has its own Scenario._
 
 ```transcript
 A> ROLLBACK;
@@ -4249,7 +4249,7 @@ A: ROLLBACK ← bob's credit vanishes too
 B: SELECT → alice 100, bob 50 ← nothing changed
 ```
 
-*A transfers 150 from alice to bob. Crediting bob works fine…*
+_A transfers 150 from alice to bob. Crediting bob works fine…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4265,14 +4265,14 @@ B> SELECT balance FROM accounts WHERE owner = 'bob'; -- B can't see A's uncommit
 (1 row)
 ```
 
-*…but debiting alice violates the CHECK constraint — she only has 100.*
+_…but debiting alice violates the CHECK constraint — she only has 100._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 150 WHERE owner = 'alice'; -- check_violation
 ERROR:  23514: new row for relation "accounts" violates check constraint "accounts_balance_check"
 ```
 
-*This run uses full ROLLBACK after the CHECK violation. Bob's earlier credit is undone along with the failed transfer.*
+_This run uses full ROLLBACK after the CHECK violation. Bob's earlier credit is undone along with the failed transfer._
 
 ```transcript
 A> ROLLBACK;
@@ -4302,7 +4302,7 @@ A: COMMIT
 B: SELECT → 999 ← now B sees it
 ```
 
-*No BEGIN: this successful UPDATE commits as its own transaction before the next SELECT.*
+_No BEGIN: this successful UPDATE commits as its own transaction before the next SELECT._
 
 ```transcript
 A> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -4315,7 +4315,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- B sees it immediately
 (1 row)
 ```
 
-*Inside an explicit transaction, A's change is invisible to B…*
+_Inside an explicit transaction, A's change is invisible to B…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4331,7 +4331,7 @@ B> SELECT balance FROM accounts WHERE id = 1; -- still the old value
 (1 row)
 ```
 
-*…until A commits.*
+_…until A commits._
 
 ```transcript
 A> COMMIT;
@@ -4344,7 +4344,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*A failed autocommit statement does not leave the next statement in a failed transaction.*
+_A failed autocommit statement does not leave the next statement in a failed transaction._
 
 ```transcript
 A> SELECT 1 / 0;
@@ -4364,7 +4364,7 @@ A> SELECT 1 AS recovered;
 - engine: postgres (PostgreSQL 18.6)
 - claim: In this schedule, CREATE TABLE and non-concurrent CREATE INDEX do not commit the preceding INSERT; after a statement error and ROLLBACK, the inserted row, new table, and new index are absent.
 
-*A migration script wraps its work in a transaction, believing that makes it atomic: insert data, add an index, create a table — and if anything fails, roll back.*
+_A migration script wraps its work in a transaction, believing that makes it atomic: insert data, add an index, create a table — and if anything fails, roll back._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4402,7 +4402,7 @@ B> SELECT count(*) FROM migration_log; -- undefined_table — uncommitted schema
 ERROR:  42P01: relation "migration_log" does not exist
 ```
 
-*The script now hits an error and rolls back, trusting the transaction to clean up:*
+_The script now hits an error and rolls back, trusting the transaction to clean up:_
 
 ```transcript
 A> INSERT INTO orders VALUES (1, 'duplicate');
@@ -4425,7 +4425,7 @@ B> SELECT to_regclass('migration_log') IS NULL AS table_gone,
 (1 row)
 ```
 
-*This rollback removed the INSERT, the non-concurrent index, and the new table. It does not test all DDL or external migration effects.*
+_This rollback removed the INSERT, the non-concurrent index, and the new table. It does not test all DDL or external migration effects._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/01-basics/ddl-rollback.yaml)</small>
 
@@ -4467,7 +4467,7 @@ A> ROLLBACK TO SAVEPOINT outer_sp; -- recover from that error, same trick as bef
 ROLLBACK
 ```
 
-*RELEASE keeps the work done after the savepoint, but you can no longer rewind to it.*
+_RELEASE keeps the work done after the savepoint, but you can no longer rewind to it._
 
 ```transcript
 A> INSERT INTO steps VALUES (4);
@@ -4517,7 +4517,7 @@ A> INSERT INTO items VALUES (3, 'widget'); -- unique_violation — the transacti
 ERROR:  23505: duplicate key value violates unique constraint "items_name_key"
 ```
 
-*Without the savepoint this transaction would be doomed. With it, we rewind past the failure and carry on.*
+_Without the savepoint this transaction would be doomed. With it, we rewind past the failure and carry on._
 
 ```transcript
 A> ROLLBACK TO SAVEPOINT before_risky;
@@ -4555,7 +4555,7 @@ B: COMMIT
 A: SELECT → 111, 222 ← both writes, no cross-read
 ```
 
-*A adjusts alice's balance while B adjusts bob's — then each peeks at the other's row. If both saw the other's uncommitted write, information would flow in a circle: A → B → A. No serial order can do that.*
+_A adjusts alice's balance while B adjusts bob's — then each peeks at the other's row. If both saw the other's uncommitted write, information would flow in a circle: A → B → A. No serial order can do that._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4622,7 +4622,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- snapshot taken
 (1 row)
 ```
 
-*B commits a change. A can keep READING its stale snapshot — but writing that row is refused.*
+_B commits a change. A can keep READING its stale snapshot — but writing that row is refused._
 
 ```transcript
 B> UPDATE accounts SET balance = 150 WHERE id = 1;
@@ -4641,7 +4641,7 @@ A> ROLLBACK;
 ROLLBACK
 ```
 
-*If the competing write is NOT yet committed, the outcome is decided later: A first waits on the row lock…*
+_If the competing write is NOT yet committed, the outcome is decided later: A first waits on the row lock…_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -4663,7 +4663,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 ⏳ A is waiting for a lock…
 ```
 
-*A's waiting UPDATE fails with 40001 after B commits. The next schedule checks the different outcome when B rolls back.*
+_A's waiting UPDATE fails with 40001 after B commits. The next schedule checks the different outcome when B rolls back._
 
 ```transcript
 B> COMMIT;
@@ -4727,7 +4727,7 @@ B: COMMIT
 A: SELECT → 12, 22 ← both final prices are B's
 ```
 
-*Both batch jobs update the same two rows. A dirty write would overwrite a row before its previous writer commits or rolls back; the wait below prevents that overwrite in this schedule.*
+_Both batch jobs update the same two rows. A dirty write would overwrite a row before its previous writer commits or rolls back; the wait below prevents that overwrite in this schedule._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4740,7 +4740,7 @@ A> UPDATE items SET price = 11 WHERE id = 1;
 UPDATE 1
 ```
 
-*B wants the same row. Even at READ COMMITTED it must wait for A's lock.*
+_B wants the same row. Even at READ COMMITTED it must wait for A's lock._
 
 ```transcript
 B> UPDATE items SET price = 12 WHERE id = 1;
@@ -4810,7 +4810,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*B's two SELECTs returned 100 and 110, never A's uncommitted draft 999. A transaction with an older stable snapshot need not see 110 yet.*
+_B's two SELECTs returned 100 and 110, never A's uncommitted draft 999. A transaction with an older stable snapshot need not see 110 yet._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/intermediate-read.yaml)</small>
 
@@ -4829,7 +4829,7 @@ B: COMMIT
 A: SELECT balance → 110 — one deposit gone
 ```
 
-*Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back.*
+_Two app servers process a +10 deposit each: read the balance, add 10 in code, write it back._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -4857,7 +4857,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B computed 100 + 10 from its stale read. Nothing stops the write — A's transaction is long gone.*
+_B computed 100 + 10 from its stale read. Nothing stops the write — A's transaction is long gone._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1;
@@ -4873,7 +4873,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- two +10 deposits, but only one 
 (1 row)
 ```
 
-*A's deposit vanished without any error. Fixes: atomic UPDATE, SELECT FOR UPDATE, or REPEATABLE READ — see the lesson.*
+_A's deposit vanished without any error. Fixes: atomic UPDATE, SELECT FOR UPDATE, or REPEATABLE READ — see the lesson._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/lost-update-read-committed.yaml)</small>
 
@@ -4892,7 +4892,7 @@ A: SELECT balance → 110 ← B's deposit has not committed
 A: SELECT balance → 120 ← B's fresh retry committed
 ```
 
-*The same two +10 deposits — but this time at REPEATABLE READ.*
+_The same two +10 deposits — but this time at REPEATABLE READ._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -4920,7 +4920,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B's snapshot predates A's commit, so B's write is refused instead of silently clobbering it.*
+_B's snapshot predates A's commit, so B's write is refused instead of silently clobbering it._
 
 ```transcript
 B> UPDATE accounts SET balance = 100 + 10 WHERE id = 1; -- serialization_failure
@@ -4936,7 +4936,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- only A's deposit has committed 
 (1 row)
 ```
 
-*Retrying B from scratch reads the fresh 110 and correctly produces 120.*
+_Retrying B from scratch reads the fresh 110 and correctly produces 120._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -4982,7 +4982,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 UPDATE 1
 ```
 
-*The SQL standard permits dirty reads at READ UNCOMMITTED; PostgreSQL maps that request to READ COMMITTED behavior.*
+_The SQL standard permits dirty reads at READ UNCOMMITTED; PostgreSQL maps that request to READ COMMITTED behavior._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ UNCOMMITTED;
@@ -5031,7 +5031,7 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*While A's transaction is still open, B updates the row and commits.*
+_While A's transaction is still open, B updates the row and commits._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -5047,7 +5047,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*The plain SELECTs above did not wait for a row lock. The following UPDATE of the same row makes B wait for A's row lock; SELECT can still wait for conflicting table locks.*
+_The plain SELECTs above did not wait for a row lock. The following UPDATE of the same row makes B wait for A's row lock; SELECT can still wait for conflicting table locks._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -5092,7 +5092,7 @@ B: COMMIT
 C: SELECT → 12, 18 ← now all of B, atomically
 ```
 
-*A rewrites both balances. B will overwrite one of them right after.*
+_A rewrites both balances. B will overwrite one of them right after._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -5117,7 +5117,7 @@ COMMIT
 UPDATE 1
 ```
 
-*C now watches from the side. B holds an uncommitted overwrite of alice — but A's committed transaction must still be visible in full.*
+_C now watches from the side. B holds an uncommitted overwrite of alice — but A's committed transaction must still be visible in full._
 
 ```transcript
 C> SELECT id, balance FROM accounts ORDER BY id; -- A's writes appear together — 11 AND 19
@@ -5162,7 +5162,7 @@ A: SELECT count → 3, total 1500 ← a phantom row
 A: COMMIT
 ```
 
-*A computes a report twice inside one transaction: count first, then the total.*
+_A computes a report twice inside one transaction: count first, then the total._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -5175,7 +5175,7 @@ A> SELECT count(*)::int AS n FROM orders WHERE amount >= 100;
 (1 row)
 ```
 
-*Between A's two statements, B commits a new order that matches A's WHERE clause.*
+_Between A's two statements, B commits a new order that matches A's WHERE clause._
 
 ```transcript
 B> INSERT INTO orders VALUES (3, 700);
@@ -5191,7 +5191,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*A's report now says '2 orders' in one place and '3 orders, total 1500' in another.*
+_A's report now says '2 orders' in one place and '3 orders, total 1500' in another._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/phantom-read.yaml)</small>
 
@@ -5212,9 +5212,9 @@ Cashier: COMMIT ← receipt 3 lands in the closed batch 1
 Report: re-read batch 1 → 3 receipts ← the published report was wrong
 ```
 
-*The report is modeled by SELECT results; no printing, external publication, or cashier retry is executed.*
+_The report is modeled by SELECT results; no printing, external publication, or cashier retry is executed._
 
-*A bank tracks receipts per deposit batch. The cashier files a receipt into the current batch (1) — slowly.*
+_A bank tracks receipts per deposit batch. The cashier files a receipt into the current batch (1) — slowly._
 
 ```transcript
 Cashier> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -5230,7 +5230,7 @@ Cashier> INSERT INTO receipts VALUES (3, 1, 400);
 INSERT 0 1
 ```
 
-*Meanwhile the closer moves the bank to batch 2 — from now on, batch 1 is supposedly complete.*
+_Meanwhile the closer moves the bank to batch 2 — from now on, batch 1 is supposedly complete._
 
 ```transcript
 Closer> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -5243,7 +5243,7 @@ Closer> COMMIT;
 COMMIT
 ```
 
-*An auditor prints the report for the closed batch 1.*
+_An auditor prints the report for the closed batch 1._
 
 ```transcript
 Report> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -5266,7 +5266,7 @@ Report> COMMIT;
 COMMIT
 ```
 
-*Now the cashier's receipt lands — in batch 1, which the report just declared final.*
+_Now the cashier's receipt lands — in batch 1, which the report just declared final._
 
 ```transcript
 Cashier> COMMIT;
@@ -5281,7 +5281,7 @@ Report> SELECT receipt_no, amount FROM receipts WHERE deposit_no = 1 ORDER BY re
 (3 rows)
 ```
 
-*Rewind and replay the exact same interleaving — all three transactions SERIALIZABLE.*
+_Rewind and replay the exact same interleaving — all three transactions SERIALIZABLE._
 
 ```transcript
 Report> DELETE FROM receipts WHERE receipt_no = 3;
@@ -5331,7 +5331,7 @@ Report> COMMIT; -- the report itself commits fine —
 COMMIT
 ```
 
-*— because SERIALIZABLE protects it by aborting the transaction that would invalidate it: the cashier.*
+_— because SERIALIZABLE protects it by aborting the transaction that would invalidate it: the cashier._
 
 ```transcript
 Cashier> COMMIT;
@@ -5360,7 +5360,7 @@ B: COMMIT ← transfer done, invariant intact
 A: SELECT bob → 75 ← 50+75=125, money that never existed
 ```
 
-*The invariant: alice + bob = 100 at every moment. A is an auditor summing the accounts row by row; B transfers 25 between them mid-audit.*
+_The invariant: alice + bob = 100 at every moment. A is an auditor summing the accounts row by row; B transfers 25 between them mid-audit._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -5394,7 +5394,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Neither row was ever wrong — A read alice BEFORE the transfer and bob AFTER it. Fresh-snapshot-per-statement cannot hold two rows still. REPEATABLE READ can:*
+_Neither row was ever wrong — A read alice BEFORE the transfer and bob AFTER it. Fresh-snapshot-per-statement cannot hold two rows still. REPEATABLE READ can:_
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -5452,7 +5452,7 @@ B> UPDATE accounts SET balance = 101 WHERE id = 1; -- commits after BEGIN but be
 UPDATE 1
 ```
 
-*The snapshot is taken by the FIRST query, not by BEGIN.*
+_The snapshot is taken by the FIRST query, not by BEGIN._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -5463,7 +5463,7 @@ A> SELECT id, balance FROM accounts ORDER BY id;
 (2 rows)
 ```
 
-*B changes an existing row AND inserts a new one — both committed instantly.*
+_B changes an existing row AND inserts a new one — both committed instantly._
 
 ```transcript
 B> UPDATE accounts SET balance = 999 WHERE id = 1;
@@ -5480,7 +5480,7 @@ A> SELECT id, balance FROM accounts ORDER BY id; -- not 999 — no non-repeatabl
 (2 rows)
 ```
 
-*A sees its own UPDATE even though B's later changes remain outside the snapshot.*
+_A sees its own UPDATE even though B's later changes remain outside the snapshot._
 
 ```transcript
 A> UPDATE accounts SET balance = 60 WHERE id = 2;
@@ -5497,7 +5497,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Only a NEW transaction gets a new snapshot.*
+_Only a NEW transaction gets a new snapshot._
 
 ```transcript
 A> SELECT id, balance FROM accounts ORDER BY id;
@@ -5532,14 +5532,14 @@ A> UPDATE items SET value = value * 2 WHERE id = 1; -- row 1: 10 → 20, uncommi
 UPDATE 1
 ```
 
-*B targets WHERE value = 10. In B's snapshot row 1 still qualifies — but it's locked by A, so B waits.*
+_B targets WHERE value = 10. In B's snapshot row 1 still qualifies — but it's locked by A, so B waits._
 
 ```transcript
 B> UPDATE items SET value = 99 WHERE value = 10;
 ⏳ B is waiting for a lock…
 ```
 
-*A commits. B wakes up and re-checks the row it waited for — against the NEW version, where value is 20.*
+_A commits. B wakes up and re-checks the row it waited for — against the NEW version, where value is 20._
 
 ```transcript
 A> COMMIT;
@@ -5549,7 +5549,7 @@ COMMIT
 UPDATE 0
 ```
 
-*UPDATE 0 — the row slipped away.*
+_UPDATE 0 — the row slipped away._
 
 ```transcript
 B> SELECT id, value FROM items ORDER BY id;
@@ -5652,7 +5652,7 @@ B: COMMIT ← both succeed, no conflict to detect
 A: SELECT on_call → 0 ← invariant broken
 ```
 
-*Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off.*
+_Hospital rule: at least one doctor must stay on call. Alice and Bob both want the night off._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -5674,7 +5674,7 @@ B> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- "two of us —
 (1 row)
 ```
 
-*Each updates a DIFFERENT row, so there is no write-write conflict to detect.*
+_Each updates a DIFFERENT row, so there is no write-write conflict to detect._
 
 ```transcript
 A> UPDATE doctors SET on_call = false WHERE name = 'alice';
@@ -5696,7 +5696,7 @@ A> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- nobody is on c
 (1 row)
 ```
 
-*Both transactions checked their own snapshots, but the final count is zero. SERIALIZABLE rejects this schedule; coordinating all writers with suitable explicit locks is another approach.*
+_Both transactions checked their own snapshots, but the final count is zero. SERIALIZABLE rejects this schedule; coordinating all writers with suitable explicit locks is another approach._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/02-isolation/write-skew-rr.yaml)</small>
 
@@ -5714,7 +5714,7 @@ A: COMMIT succeeds in this schedule
 B: COMMIT ← 40001 could not serialize access due to read/write dependencies among transactions
 ```
 
-*Same story, same statements, same order — only the isolation level differs.*
+_Same story, same statements, same order — only the isolation level differs._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL SERIALIZABLE;
@@ -5742,7 +5742,7 @@ B> UPDATE doctors SET on_call = false WHERE name = 'bob';
 UPDATE 1
 ```
 
-*In this schedule A commits and B is rejected. Other schedules can fail at a statement or select a different victim.*
+_In this schedule A commits and B is rejected. Other schedules can fail at a statement or select a different victim._
 
 ```transcript
 A> COMMIT;
@@ -5758,7 +5758,7 @@ A> SELECT count(*)::int AS on_call FROM doctors WHERE on_call; -- the invariant 
 (1 row)
 ```
 
-*B now starts a fresh transaction, checks the count again, and keeps the remaining doctor on call.*
+_B now starts a fresh transaction, checks the count again, and keeps the remaining doctor on call._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL SERIALIZABLE;
@@ -5797,7 +5797,7 @@ B: ⏵ ALTER TABLE … ADD COLUMN → completes
 C: ⏵ SELECT — just a read! → completes
 ```
 
-*A reads accounts inside an explicit transaction and retains its table lock.*
+_A reads accounts inside an explicit transaction and retains its table lock._
 
 ```transcript
 A> BEGIN;
@@ -5810,14 +5810,14 @@ A> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*The migration needs ACCESS EXCLUSIVE, so it waits for A. Expected. But now —*
+_The migration needs ACCESS EXCLUSIVE, so it waits for A. Expected. But now —_
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note text;
 ⏳ B is waiting for a lock…
 ```
 
-*C's new SELECT now waits behind the queued ALTER request.*
+_C's new SELECT now waits behind the queued ALTER request._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -5835,7 +5835,7 @@ M> SELECT waiter.application_name AS waiter, blocker.application_name AS blocker
 (2 rows)
 ```
 
-*A commits; B's standalone ALTER and C's read then complete.*
+_A commits; B's standalone ALTER and C's read then complete._
 
 ```transcript
 A> COMMIT;
@@ -5877,7 +5877,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- the same long transaction as be
 (1 row)
 ```
 
-*Same migration — but this time it gives up after 100ms instead of camping in the queue.*
+_Same migration — but this time it gives up after 100ms instead of camping in the queue._
 
 ```transcript
 B> SET lock_timeout = '100ms';
@@ -5887,7 +5887,7 @@ B> ALTER TABLE accounts ADD COLUMN note text;
 ERROR:  55P03: canceling statement due to lock timeout
 ```
 
-*After B's timeout removes its request, C's read returns 100. No read during B's wait is tested.*
+_After B's timeout removes its request, C's read returns 100. No read during B's wait is tested._
 
 ```transcript
 C> SELECT balance FROM accounts WHERE id = 1;
@@ -5900,7 +5900,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Retry the migration when it can actually get the lock — now it sails through.*
+_Retry the migration when it can actually get the lock — now it sails through._
 
 ```transcript
 B> ALTER TABLE accounts ADD COLUMN note text;
@@ -5927,7 +5927,7 @@ A: COMMIT → releases both
 B: ⏵ SELECT id IN (1,2) … FOR UPDATE → completes
 ```
 
-*Both transfers grab *all* their row locks up front, ordered by id.*
+_Both transfers grab *all* their row locks up front, ordered by id._
 
 ```transcript
 A> BEGIN;
@@ -5947,7 +5947,7 @@ B> SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
 ⏳ B is waiting for a lock…
 ```
 
-*No cycle is possible: B parks at the first row and holds nothing A needs.*
+_No cycle is possible: B parks at the first row and holds nothing A needs._
 
 ```transcript
 A> UPDATE accounts SET balance = balance - 10 WHERE id = 1;
@@ -6006,7 +6006,7 @@ B> SET deadlock_timeout = '50ms';
 SET
 ```
 
-*A transfers 10 from alice to bob; B transfers 25 from bob to alice.*
+_A transfers 10 from alice to bob; B transfers 25 from bob to alice._
 
 ```transcript
 A> BEGIN;
@@ -6022,21 +6022,21 @@ B> UPDATE accounts SET balance = balance - 25 WHERE id = 2; -- B locks bob
 UPDATE 1
 ```
 
-*A now needs bob's row (B has it) — it waits.*
+_A now needs bob's row (B has it) — it waits._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 2;
 ⏳ A is waiting for a lock…
 ```
 
-*B now needs alice's row (A has it). A waits for B, B waits for A: a cycle.*
+_B now needs alice's row (A has it). A waits for B, B waits for A: a cycle._
 
 ```transcript
 B> UPDATE accounts SET balance = balance + 25 WHERE id = 1; -- deadlock_detected — B is aborted…
 ERROR:  40P01: deadlock detected
 ```
 
-*The victim's abort frees bob's row, so A's stuck UPDATE completes.*
+_The victim's abort frees bob's row, so A's stuck UPDATE completes._
 
 ```transcript
 ⏵ A resumes:
@@ -6079,14 +6079,14 @@ A> INSERT INTO orders VALUES (1, 1); -- FK check locks customers row 1 FOR KEY S
 INSERT 0 1
 ```
 
-*FOR KEY SHARE doesn't mind non-key updates — B can change the balance.*
+_FOR KEY SHARE doesn't mind non-key updates — B can change the balance._
 
 ```transcript
 B> UPDATE customers SET balance = 50 WHERE id = 1;
 UPDATE 1
 ```
 
-*But DELETE needs the strongest row lock (FOR UPDATE) — B has to wait.*
+_But DELETE needs the strongest row lock (FOR UPDATE) — B has to wait._
 
 ```transcript
 B> DELETE FROM customers WHERE id = 1;
@@ -6096,7 +6096,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*A's order is now committed, so B's DELETE resumes — straight into the FK.*
+_A's order is now committed, so B's DELETE resumes — straight into the FK._
 
 ```transcript
 ⏵ B's blocked statement fails:
@@ -6135,7 +6135,7 @@ A> SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
 (1 row)
 ```
 
-*B's ordinary SELECT reads the row without a conflicting row-lock request; cost is not measured.*
+_B's ordinary SELECT reads the row without a conflicting row-lock request; cost is not measured._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1;
@@ -6145,7 +6145,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Writing to it is another story: B's UPDATE must wait for A.*
+_Writing to it is another story: B's UPDATE must wait for A._
 
 ```transcript
 B> UPDATE accounts SET balance = balance - 10 WHERE id = 1;
@@ -6187,7 +6187,7 @@ A: COMMIT (releases A)
 B: ⏵ SELECT … FOR UPDATE → completes
 ```
 
-*Two FOR SHARE locks on the same row coexist happily…*
+_Two FOR SHARE locks on the same row coexist happily…_
 
 ```transcript
 A> BEGIN;
@@ -6212,7 +6212,7 @@ B> COMMIT;
 COMMIT
 ```
 
-*…but FOR SHARE still blocks a plain UPDATE (which takes FOR NO KEY UPDATE).*
+_…but FOR SHARE still blocks a plain UPDATE (which takes FOR NO KEY UPDATE)._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 1;
@@ -6225,7 +6225,7 @@ COMMIT
 UPDATE 1
 ```
 
-*The weakest lock, FOR KEY SHARE, even coexists with a running UPDATE…*
+_The weakest lock, FOR KEY SHARE, even coexists with a running UPDATE…_
 
 ```transcript
 A> BEGIN;
@@ -6241,7 +6241,7 @@ B> SELECT id FROM accounts WHERE id = 1 FOR KEY SHARE;
 (1 row)
 ```
 
-*…while the strongest, FOR UPDATE, has to wait for it.*
+_…while the strongest, FOR UPDATE, has to wait for it._
 
 ```transcript
 B> SELECT id FROM accounts WHERE id = 1 FOR UPDATE;
@@ -6306,7 +6306,7 @@ M> SELECT application_name AS waiting, pg_blocking_pids(pid) AS blocked_by
 (2 rows)
 ```
 
-*A commits. B completes while C is observed waiting again.*
+_A commits. B completes while C is observed waiting again._
 
 ```transcript
 A> COMMIT;
@@ -6363,14 +6363,14 @@ B> SET lock_timeout = '100ms';
 SET
 ```
 
-*B queues for the row lock like anyone else — but gives up after 100ms.*
+_B queues for the row lock like anyone else — but gives up after 100ms._
 
 ```transcript
 B> UPDATE accounts SET balance = 300 WHERE id = 1; -- lock_not_available, raised after the timeout
 ERROR:  55P03: canceling statement due to lock timeout
 ```
 
-*B's failed standalone statement ends its implicit transaction; a fresh attempt after A commits works here.*
+_B's failed standalone statement ends its implicit transaction; a fresh attempt after A commits works here._
 
 ```transcript
 A> COMMIT;
@@ -6408,7 +6408,7 @@ A> UPDATE accounts SET balance = 200 WHERE id = 1;
 UPDATE 1
 ```
 
-*This UPDATE's inspected lock entries: table, index, assigned xid and virtual xid.*
+_This UPDATE's inspected lock entries: table, index, assigned xid and virtual xid._
 
 ```transcript
 M> SELECT l.locktype, l.relation::regclass AS relation, l.mode, l.granted
@@ -6427,7 +6427,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*The waiter's tell: a lock row with granted = f — it wants A's transaction id.*
+_The waiter's tell: a lock row with granted = f — it wants A's transaction id._
 
 ```transcript
 M> SELECT l.locktype, l.mode, l.granted
@@ -6487,7 +6487,7 @@ B> SELECT id FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- lock_not_available
 ERROR:  55P03: could not obtain lock on row in relation "accounts"
 ```
 
-*Once A is done, the same statement succeeds.*
+_Once A is done, the same statement succeeds._
 
 ```transcript
 A> COMMIT;
@@ -6516,7 +6516,7 @@ A: ROLLBACK → job 1 back on the queue
 D: SKIP LOCKED → job 1
 ```
 
-*Four sessions run the same query in the listed order with overlapping transactions.*
+_Four sessions run the same query in the listed order with overlapping transactions._
 
 ```transcript
 A> BEGIN;
@@ -6547,14 +6547,14 @@ C> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*D finds no lockable row in this query; three rows still exist.*
+_D finds no lockable row in this query; three rows still exist._
 
 ```transcript
 D> SELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (0 rows)
 ```
 
-*Explicit ROLLBACK releases A's row lock; a process crash is not injected.*
+_Explicit ROLLBACK releases A's row lock; a process crash is not injected._
 
 ```transcript
 A> ROLLBACK;
@@ -6588,7 +6588,7 @@ A> INSERT INTO counters VALUES (1, 0) RETURNING xmin, n;
 (1 row)
 ```
 
-*Three updates to one row. Watch each one get a fresh xid — and leave a corpse.*
+_Three updates to one row. Watch each one get a fresh xid — and leave a corpse._
 
 ```transcript
 A> UPDATE counters SET n = 1 WHERE id = 1 RETURNING xmin, n;
@@ -6610,7 +6610,7 @@ A> UPDATE counters SET n = 3 WHERE id = 1 RETURNING xmin, n;
 (1 row)
 ```
 
-*SELECT sees one row. The page holds four tuples — a version chain, three of them dead.*
+_SELECT sees one row. The page holds four tuples — a version chain, three of them dead._
 
 ```transcript
 A> SELECT n FROM counters;
@@ -6630,7 +6630,7 @@ A> SELECT lp, t_xmin, t_xmax, t_ctid
 (4 rows)
 ```
 
-*The same effect at scale: 1000 rows fit in 5 pages of 8 kB.*
+_The same effect at scale: 1000 rows fit in 5 pages of 8 kB._
 
 ```transcript
 A> INSERT INTO bloat SELECT g, 'x' FROM generate_series(1, 1000) g;
@@ -6643,7 +6643,7 @@ A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
 (1 row)
 ```
 
-*This UPDATE of all 1000 rows grows the heap from 5 to 9 pages, not an exact doubling.*
+_This UPDATE of all 1000 rows grows the heap from 5 to 9 pages, not an exact doubling._
 
 ```transcript
 A> UPDATE bloat SET filler = 'y';
@@ -6656,7 +6656,7 @@ A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
 (1 row)
 ```
 
-*Now delete everything. Zero rows — and not a single byte returned.*
+_Now delete everything. Zero rows — and not a single byte returned._
 
 ```transcript
 A> DELETE FROM bloat;
@@ -6682,7 +6682,7 @@ A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
 - engine: postgres (PostgreSQL 18.6)
 - claim: With A holding an old Repeatable Read snapshot, VACUUM leaves the inspected jobs tuple-chain fields unchanged and A still reads new. After A commits, a second VACUUM reclaims the three obsolete versions. Other tables and other VACUUM work are not observed.
 
-*A opens a long report transaction — one query, then it sits there idle.*
+_A opens a long report transaction — one query, then it sits there idle._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -6695,7 +6695,7 @@ A> SELECT xmin, id, status FROM jobs;
 (1 row)
 ```
 
-*Meanwhile B churns through the row, leaving dead versions behind.*
+_Meanwhile B churns through the row, leaving dead versions behind._
 
 ```transcript
 B> UPDATE jobs SET status = 'running' WHERE id = 1 RETURNING xmin, status;
@@ -6730,7 +6730,7 @@ B> VACUUM jobs;
 VACUUM
 ```
 
-*VACUUM completed. The following assertion checks unchanged tuple-chain fields while A retains its old snapshot.*
+_VACUUM completed. The following assertion checks unchanged tuple-chain fields while A retains its old snapshot._
 
 ```transcript
 B> SELECT lp, t_xmin, t_xmax, t_ctid
@@ -6744,7 +6744,7 @@ B> SELECT lp, t_xmin, t_xmax, t_ctid
 (4 rows)
 ```
 
-*And indeed: A still reads the version from before all three updates.*
+_And indeed: A still reads the version from before all three updates._
 
 ```transcript
 A> SELECT id, status FROM jobs;
@@ -6760,7 +6760,7 @@ B> VACUUM jobs;
 VACUUM
 ```
 
-*Same command, a moment after A commits — now the three dead versions are gone.*
+_Same command, a moment after A commits — now the three dead versions are gone._
 
 ```transcript
 B> SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid
@@ -6781,7 +6781,7 @@ B> SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid
 - engine: postgres (PostgreSQL 18.6)
 - claim: In this setup UPDATE creates a new tuple at (0,2), while B's old Repeatable Read snapshot still reads the original balance at (0,1). After DELETE there are zero live rows but both tuple versions remain in the inspected page. This is not a promise of permanent physical retention.
 
-*Inspect this tuple version: xmin identifies its inserting transaction, ctid its physical location. xmax can record deletion or row locking; this schedule follows the update/delete case.*
+_Inspect this tuple version: xmin identifies its inserting transaction, ctid its physical location. xmax can record deletion or row locking; this schedule follows the update/delete case._
 
 ```transcript
 A> SELECT xmin, xmax, ctid, balance FROM accounts WHERE id = 1;
@@ -6800,7 +6800,7 @@ B> SELECT xmin, xmax, ctid, balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*A's UPDATE creates a new tuple version and changes the old version's xmax and successor pointer.*
+_A's UPDATE creates a new tuple version and changes the old version's xmax and successor pointer._
 
 ```transcript
 A> UPDATE accounts SET balance = 200 WHERE id = 1
@@ -6811,7 +6811,7 @@ A> UPDATE accounts SET balance = 200 WHERE id = 1
 (1 row)
 ```
 
-*B still reads the old version — but its xmax is no longer 0: A's xid is stamped on it.*
+_B still reads the old version — but its xmax is no longer 0: A's xid is stamped on it._
 
 ```transcript
 B> SELECT xmin, xmax, ctid, balance FROM accounts WHERE id = 1;
@@ -6830,7 +6830,7 @@ B> SELECT xmin, xmax, ctid, balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*pageinspect shows both versions physically on page 0 — the old one points at its successor.*
+_pageinspect shows both versions physically on page 0 — the old one points at its successor._
 
 ```transcript
 A> SELECT lp, t_xmin, t_xmax, t_ctid
@@ -6842,7 +6842,7 @@ A> SELECT lp, t_xmin, t_xmax, t_ctid
 (2 rows)
 ```
 
-*DELETE marks the current version deleted; the following page inspection checks that its tuple body remains here.*
+_DELETE marks the current version deleted; the following page inspection checks that its tuple body remains here._
 
 ```transcript
 A> DELETE FROM accounts WHERE id = 1 RETURNING xmin, xmax, ctid;
@@ -6858,7 +6858,7 @@ A> SELECT count(*)::int AS live_rows FROM accounts;
 (1 row)
 ```
 
-*Zero rows for SELECT — yet both versions are still on disk, awaiting VACUUM.*
+_Zero rows for SELECT — yet both versions are still on disk, awaiting VACUUM._
 
 ```transcript
 A> SELECT lp, t_xmin, t_xmax, t_ctid
@@ -6905,7 +6905,7 @@ A> SELECT pg_current_xact_id_if_assigned() AS xid;
 (1 row)
 ```
 
-*B grabs the next xid and commits immediately. A is still in progress.*
+_B grabs the next xid and commits immediately. A is still in progress._
 
 ```transcript
 B> UPDATE accounts SET balance = 200 WHERE id = 2 RETURNING xmin, balance;
@@ -6915,7 +6915,7 @@ B> UPDATE accounts SET balance = 200 WHERE id = 2 RETURNING xmin, balance;
 (1 row)
 ```
 
-*C inspects its retained snapshot bounds; commit status and tuple metadata also matter for visibility.*
+_C inspects its retained snapshot bounds; commit status and tuple metadata also matter for visibility._
 
 ```transcript
 C> BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -6929,7 +6929,7 @@ C> SELECT pg_snapshot_xmin(pg_current_snapshot()) AS xmin,
 (1 row)
 ```
 
-*xip = the xids that were in progress at snapshot time. A is on the list — so A is invisible even after it commits.*
+_xip = the xids that were in progress at snapshot time. A is on the list — so A is invisible even after it commits._
 
 ```transcript
 C> SELECT pg_snapshot_xip(pg_current_snapshot()) AS xid;
@@ -6939,7 +6939,7 @@ C> SELECT pg_snapshot_xip(pg_current_snapshot()) AS xid;
 (1 row)
 ```
 
-*The arithmetic in action: B (committed, below xmax) is visible; A (in xip) is not.*
+_The arithmetic in action: B (committed, below xmax) is visible; A (in xip) is not._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;
@@ -6953,7 +6953,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*A has now committed — but C's snapshot already decided: still invisible.*
+_A has now committed — but C's snapshot already decided: still invisible._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;
@@ -6967,7 +6967,7 @@ C> COMMIT;
 COMMIT
 ```
 
-*C's fresh transaction now reads A's committed value; own-write visibility is a separate rule.*
+_C's fresh transaction now reads A's committed value; own-write visibility is a separate rule._
 
 ```transcript
 C> SELECT id, owner, balance FROM accounts ORDER BY id;
@@ -6985,7 +6985,7 @@ C> SELECT id, owner, balance FROM accounts ORDER BY id;
 - engine: postgres (PostgreSQL 18.6)
 - claim: In this setup VACUUM frees inspected counters slots and the next INSERT reuses slot 2. Standard VACUUM leaves bloat at 9 pages; VACUUM FULL compacts it to 5. Standard VACUUM can truncate empty trailing pages under suitable locking conditions, a variant not executed here.
 
-*Three updates leave three dead tuples on the page (the bloat lesson showed the chain).*
+_Three updates leave three dead tuples on the page (the bloat lesson showed the chain)._
 
 ```transcript
 A> UPDATE counters SET n = 1 WHERE id = 1;
@@ -7004,7 +7004,7 @@ A> VACUUM counters;
 VACUUM
 ```
 
-*After VACUUM: slot 1 is a redirect to the live version, slots 2–3 are unused (reusable), only slot 4 still holds a tuple. The corpses are gone.*
+_After VACUUM: slot 1 is a redirect to the live version, slots 2–3 are unused (reusable), only slot 4 still holds a tuple. The corpses are gone._
 
 ```transcript
 A> SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid
@@ -7018,7 +7018,7 @@ A> SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid
 (4 rows)
 ```
 
-*The freed space is immediately reusable: the next INSERT lands in slot 2.*
+_The freed space is immediately reusable: the next INSERT lands in slot 2._
 
 ```transcript
 A> INSERT INTO counters VALUES (2, 0) RETURNING ctid, id;
@@ -7028,7 +7028,7 @@ A> INSERT INTO counters VALUES (2, 0) RETURNING ctid, id;
 (1 row)
 ```
 
-*At file level this 1000-row heap grows from 5 to 9 pages after UPDATE.*
+_At file level this 1000-row heap grows from 5 to 9 pages after UPDATE._
 
 ```transcript
 A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
@@ -7050,7 +7050,7 @@ A> VACUUM bloat;
 VACUUM
 ```
 
-*Standard VACUUM completes and the asserted file size remains 9 pages. This size observation does not count reclaimed tuples or reusable bytes.*
+_Standard VACUUM completes and the asserted file size remains 9 pages. This size observation does not count reclaimed tuples or reusable bytes._
 
 ```transcript
 A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
@@ -7063,7 +7063,7 @@ A> VACUUM FULL bloat;
 VACUUM
 ```
 
-*VACUUM FULL rewrites the table from scratch — back to 5 pages. The price: it holds ACCESS EXCLUSIVE for the whole rewrite.*
+_VACUUM FULL rewrites the table from scratch — back to 5 pages. The price: it holds ACCESS EXCLUSIVE for the whole rewrite._
 
 ```transcript
 A> SELECT (pg_relation_size('bloat') / 8192)::int AS pages;
@@ -7088,7 +7088,7 @@ A: unlock(42)
 B: ⏵ lock(42) → completes
 ```
 
-*Two deploy runners must not migrate the same database at once. They agree lock 42 means 'migration in progress'.*
+_Two deploy runners must not migrate the same database at once. They agree lock 42 means 'migration in progress'._
 
 ```transcript
 A> SELECT pg_advisory_lock(42);
@@ -7104,7 +7104,7 @@ B> SELECT pg_try_advisory_lock(42) AS got_it; -- false without waiting to acquir
 (1 row)
 ```
 
-*try-lock says no without waiting. A runner can also queue up for the lock:*
+_try-lock says no without waiting. A runner can also queue up for the lock:_
 
 ```transcript
 B> SELECT pg_advisory_lock(42);
@@ -7123,7 +7123,7 @@ A> SELECT pg_advisory_unlock(42) AS released;
 (1 row)
 ```
 
-*COMMIT does not release A's session-level advisory lock on key 9.*
+_COMMIT does not release A's session-level advisory lock on key 9._
 
 ```transcript
 A> BEGIN;
@@ -7151,7 +7151,7 @@ A> SELECT pg_advisory_unlock(9) AS released;
 (1 row)
 ```
 
-*After A commits, the next try-lock checks that its transaction-level key 7 is available.*
+_After A commits, the next try-lock checks that its transaction-level key 7 is available._
 
 ```transcript
 A> BEGIN;
@@ -7208,7 +7208,7 @@ B: COMMIT
 A: count bobs → 2 — the "impossible" duplicate
 ```
 
-*The same person double-clicks 'Sign up'. Two app servers each run: check, then insert.*
+_The same person double-clicks 'Sign up'. Two app servers each run: check, then insert._
 
 ```transcript
 A> BEGIN;
@@ -7230,7 +7230,7 @@ B> SELECT count(*)::int AS existing FROM signups WHERE email = 'bob@example.com'
 (1 row)
 ```
 
-*Both checks passed, so both insert. Nothing blocks, nothing errors.*
+_Both checks passed, so both insert. Nothing blocks, nothing errors._
 
 ```transcript
 A> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -7288,7 +7288,7 @@ A> SELECT quantity FROM stock WHERE id = 1;
 (1 row)
 ```
 
-*Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule.*
+_Contrast an unconditional decrement after the checked rejection. This deliberately breaks the stock rule._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -7314,7 +7314,7 @@ A> SELECT quantity FROM stock WHERE id = 1;
 - engine: postgres (PostgreSQL 18.6)
 - claim: At READ COMMITTED, two relative single-row balance increments serialize: B waits for A's commit and returns 120; the final balance is 120.
 
-*Same two +10 deposits that lost an update in chapter 2 — but the math moved into the UPDATE itself.*
+_Same two +10 deposits that lost an update in chapter 2 — but the math moved into the UPDATE itself._
 
 ```transcript
 A> BEGIN;
@@ -7333,7 +7333,7 @@ B> UPDATE accounts SET balance = balance + 10 WHERE id = 1 RETURNING balance;
 ⏳ B is waiting for a lock…
 ```
 
-*No stale read exists to write back: B waits for A's row lock, then re-reads the committed 110.*
+_No stale read exists to write back: B waits for A's row lock, then re-reads the committed 110._
 
 ```transcript
 A> COMMIT;
@@ -7362,7 +7362,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- both deposits survived
 - engine: postgres (PostgreSQL 18.6)
 - claim: At READ COMMITTED, both writers lock before reading and update within the same transaction. B waits and reads A's committed 110; the final balance is 120. Other writer protocols and external effects are not tested.
 
-*The app must apply business rules to the balance in code — so it locks the row while it reads.*
+_The app must apply business rules to the balance in code — so it locks the row while it reads._
 
 ```transcript
 A> BEGIN;
@@ -7387,7 +7387,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B's locking read waited for A's transaction. The next assertion checks that it returns 110.*
+_B's locking read waited for A's transaction. The next assertion checks that it returns 110._
 
 ```transcript
 ⏵ B resumes:
@@ -7416,7 +7416,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- both deposits survived
 - engine: postgres (PostgreSQL 18.6)
 - claim: At READ COMMITTED, B's stale version predicate affects zero rows. B rolls back, rereads, and reapplies its additive deposit; the final balance is 120 and version 3. Both writers check and advance the version.
 
-*Both writers read the row and version without taking a FOR UPDATE row lock. Their transactions still acquire table locks.*
+_Both writers read the row and version without taking a FOR UPDATE row lock. Their transactions still acquire table locks._
 
 ```transcript
 A> BEGIN;
@@ -7438,7 +7438,7 @@ B> SELECT balance, version FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Every write bumps the version and only matches the version it read.*
+_Every write bumps the version and only matches the version it read._
 
 ```transcript
 A> UPDATE accounts SET balance = 100 + 10, version = version + 1
@@ -7453,7 +7453,7 @@ B> UPDATE accounts SET balance = 100 + 10, version = version + 1
 UPDATE 0
 ```
 
-*For this additive deposit, B retries after UPDATE 0. Other applications may need to report or reconsider a stale edit; deletion can also yield zero rows.*
+_For this additive deposit, B retries after UPDATE 0. Other applications may need to report or reconsider a stale edit; deletion can also yield zero rows._
 
 ```transcript
 B> ROLLBACK;
@@ -7489,7 +7489,7 @@ A> SELECT balance, version FROM accounts WHERE id = 1; -- both deposits survived
 - engine: postgres (PostgreSQL 18.6)
 - claim: At READ COMMITTED, a payment key and balance update commit together. The two demonstrated same-key duplicates, one after commit and one in flight, insert no row; the final balance is 45. No remote charge is tested.
 
-*The client sends 'charge $30' with idempotency key req-42. Server A processes it.*
+_The client sends 'charge $30' with idempotency key req-42. Server A processes it._
 
 ```transcript
 A> BEGIN;
@@ -7510,7 +7510,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*B repeats the same key after commit. No response loss or network fault is injected.*
+_B repeats the same key after commit. No response loss or network fault is injected._
 
 ```transcript
 B> BEGIN;
@@ -7537,7 +7537,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- charged exactly once
 (1 row)
 ```
 
-*The nasty case: the retry arrives while the original is still in flight, uncommitted.*
+_The nasty case: the retry arrives while the original is still in flight, uncommitted._
 
 ```transcript
 A> BEGIN;
@@ -7560,7 +7560,7 @@ B> INSERT INTO payments VALUES ('req-99', 25)
 ⏳ B is waiting for a lock…
 ```
 
-*The unique index parks the retry until the original decides. A commits — the retry absorbs to 0 rows.*
+_The unique index parks the retry until the original decides. A commits — the retry absorbs to 0 rows._
 
 ```transcript
 A> COMMIT;
@@ -7570,7 +7570,7 @@ COMMIT
 INSERT 0 0
 ```
 
-*This in-flight duplicate inserted no row. The next assertion checks database-local charges only.*
+_This in-flight duplicate inserted no row. The next assertion checks database-local charges only._
 
 ```transcript
 A> SELECT balance FROM accounts WHERE id = 1; -- 100 - 30 - 25: every charge applied exactly once
@@ -7587,7 +7587,7 @@ A> SELECT balance FROM accounts WHERE id = 1; -- 100 - 30 - 25: every charge app
 - engine: postgres (PostgreSQL 18.6)
 - claim: With idle_in_transaction_session_timeout set to 500ms, A goes idle after an UPDATE. After a 1500ms wait the monitor finds no A session, COMMIT sees a closed connection, and the order remains pending. No ORM or API runs.
 
-*A opens a transaction and updates a row. A sleep models idle client time; no ORM or external API is executed.*
+_A opens a transaction and updates a row. A sleep models idle client time; no ORM or external API is executed._
 
 ```transcript
 A> SET idle_in_transaction_session_timeout = '500ms';
@@ -7600,7 +7600,7 @@ A> UPDATE orders SET status = 'paid' WHERE id = 1;
 UPDATE 1
 ```
 
-*From the outside this is the classic pathology — a session holding locks while doing nothing:*
+_From the outside this is the classic pathology — a session holding locks while doing nothing:_
 
 ```transcript
 M> SELECT state FROM pg_stat_activity WHERE application_name = 'A';
@@ -7610,14 +7610,14 @@ M> SELECT state FROM pg_stat_activity WHERE application_name = 'A';
 (1 row)
 ```
 
-*The modeled idle time exceeds the configured timeout. The next queries check session absence and client failure; no server log is captured.*
+_The modeled idle time exceeds the configured timeout. The next queries check session absence and client failure; no server log is captured._
 
 ```transcript
 M> SELECT state FROM pg_stat_activity WHERE application_name = 'A'; -- the backend is gone
 (0 rows)
 ```
 
-*The app finds out only when it finally comes back to commit:*
+_The app finds out only when it finally comes back to commit:_
 
 ```transcript
 A> COMMIT;
@@ -7649,7 +7649,7 @@ B: COMMIT
 A: both jobs done
 ```
 
-*Two workers select available queued rows in id order and mark database state done. Task names are data; no email or invoice is executed.*
+_Two workers select available queued rows in id order and mark database state done. Task names are data; no email or invoice is executed._
 
 ```transcript
 A> BEGIN;
@@ -7673,7 +7673,7 @@ B> SELECT id, task FROM jobs WHERE state = 'queued'
 (1 row)
 ```
 
-*A marks job 1 done and commits. B explicitly rolls back; no worker process is killed.*
+_A marks job 1 done and commits. B explicitly rolls back; no worker process is killed._
 
 ```transcript
 A> UPDATE jobs SET state = 'done' WHERE id = 1;
@@ -7686,7 +7686,7 @@ B> ROLLBACK;
 ROLLBACK
 ```
 
-*B selects job 2 again after rollback. This checks row availability, not the number of external effects.*
+_B selects job 2 again after rollback. This checks row availability, not the number of external effects._
 
 ```transcript
 B> BEGIN;
@@ -7727,7 +7727,7 @@ A: COMMIT
 B: ⏵ INSERT bob (duplicate) ← 23505 duplicate key value violates unique constraint "signups_email_key"
 ```
 
-*Same double-click, but now the table has UNIQUE (email).*
+_Same double-click, but now the table has UNIQUE (email)._
 
 ```transcript
 A> BEGIN;
@@ -7737,7 +7737,7 @@ A> INSERT INTO signups (email) VALUES ('bob@example.com');
 INSERT 0 1
 ```
 
-*B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction.*
+_B's insert can't decide yet — the winner hasn't committed. It waits on A's transaction._
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com');
@@ -7752,7 +7752,7 @@ ERROR:  23505: duplicate key value violates unique constraint "signups_email_key
 
 *unique_violation — the race is now loud instead of silent.*
 
-*ON CONFLICT DO NOTHING absorbs the duplicate instead of erroring:*
+_ON CONFLICT DO NOTHING absorbs the duplicate instead of erroring:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')
@@ -7760,7 +7760,7 @@ B> INSERT INTO signups (email) VALUES ('bob@example.com')
 INSERT 0 0
 ```
 
-*And DO UPDATE makes it an upsert — here just to read back the existing row's id:*
+_And DO UPDATE makes it an upsert — here just to read back the existing row's id:_
 
 ```transcript
 B> INSERT INTO signups (email) VALUES ('bob@example.com')
@@ -7790,7 +7790,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*B read 100. Before it writes, A commits a conflicting deposit — B's write is now doomed.*
+_B read 100. Before it writes, A commits a conflicting deposit — B's write is now doomed._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 1;
@@ -7812,7 +7812,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Attempt 2 is a brand-new transaction: it reads 110 — the state that made attempt 1 impossible.*
+_Attempt 2 is a brand-new transaction: it reads 110 — the state that made attempt 1 impossible._
 
 ```transcript
 B> UPDATE accounts SET balance = 115 WHERE id = 1;
@@ -7873,7 +7873,7 @@ B> SELECT body, version FROM documents WHERE id = 1;
 (1 row)
 ```
 
-*Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit.*
+_Contrast blindly substituting the latest version while keeping B's old draft. This deliberately replaces A's edit._
 
 ```transcript
 B> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -7899,7 +7899,7 @@ A> SELECT body, version FROM documents WHERE id = 1;
 - engine: postgres (PostgreSQL 18.6)
 - claim: Separate commits in one database model a dual-write boundary: omitting a broker-table insert leaves one order without an event; a CHECK failure after a broker-table insert leaves one event without its order.
 
-*Attempt 1 — write, then publish. The order commits…*
+_Attempt 1 — write, then publish. The order commits…_
 
 ```transcript
 App> BEGIN;
@@ -7912,7 +7912,7 @@ App> COMMIT;
 COMMIT
 ```
 
-*Publication is deliberately omitted. No process crashes; the broker table has no order-1 event.*
+_Publication is deliberately omitted. No process crashes; the broker table has no order-1 event._
 
 ```transcript
 App> SELECT (SELECT count(*)::int FROM orders) AS orders,
@@ -7923,21 +7923,21 @@ App> SELECT (SELECT count(*)::int FROM orders) AS orders,
 (1 row)
 ```
 
-*Attempt 2 — publish first, then write. The event goes out…*
+_Attempt 2 — publish first, then write. The event goes out…_
 
 ```transcript
 App> INSERT INTO broker VALUES ('order_placed: order 2');
 INSERT 0 1
 ```
 
-*The order INSERT fails its CHECK constraint after the separately committed broker record.*
+_The order INSERT fails its CHECK constraint after the separately committed broker record._
 
 ```transcript
 App> INSERT INTO orders VALUES (2, 'mallory', -5); -- check_violation
 ERROR:  23514: new row for relation "orders" violates check constraint "orders_amount_check"
 ```
 
-*The receiver table has an event without an order. No downstream service is executed.*
+_The receiver table has an event without an order. No downstream service is executed._
 
 ```transcript
 App> SELECT (SELECT count(*)::int FROM orders WHERE id = 2) AS orders,
@@ -7955,7 +7955,7 @@ App> SELECT (SELECT count(*)::int FROM orders WHERE id = 2) AS orders,
 - engine: postgres (PostgreSQL 18.6)
 - claim: With a psql listener already registered, this run observes silence before COMMIT and after ROLLBACK, a payload after COMMIT, and one payload for two identical same-transaction notifications within the observation windows.
 
-*A psql process is attached and ran LISTEN orders; — a separate client, not one of our sessions.*
+_A psql process is attached and ran LISTEN orders; — a separate client, not one of our sessions._
 
 ```transcript
 A> SELECT pg_backend_pid() AS pid;
@@ -7974,16 +7974,16 @@ A> NOTIFY orders, 'order 1 placed';
 NOTIFY
 ```
 
-*The listener hears nothing — the notification is queued inside A's transaction.*
+_The listener hears nothing — the notification is queued inside A's transaction._
 
 ```transcript
 A> COMMIT;
 COMMIT
 ```
 
-*The listener wakes up: Asynchronous notification "orders" with payload "order 1 placed" received from server process with PID pid(A).*
+_The listener wakes up: Asynchronous notification "orders" with payload "order 1 placed" received from server process with PID pid(A)._
 
-*A rolled-back NOTIFY never happened at all:*
+_A rolled-back NOTIFY never happened at all:_
 
 ```transcript
 A> BEGIN;
@@ -7996,9 +7996,9 @@ A> ROLLBACK;
 ROLLBACK
 ```
 
-*Silence — order 2's notification died with its transaction.*
+_Silence — order 2's notification died with its transaction._
 
-*Identical notifications in one transaction are de-duplicated:*
+_Identical notifications in one transaction are de-duplicated:_
 
 ```transcript
 A> BEGIN;
@@ -8014,7 +8014,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*Two NOTIFYs went in, one notification came out.*
+_Two NOTIFYs went in, one notification came out._
 
 <small>Verified against PostgreSQL 18.6 · [Run it yourself](/about/run-locally) · [Scenario source](https://github.com/svyatov/database-transactions/blob/main/scenarios/postgres/06-distributed/listen-notify.ts)</small>
 
@@ -8023,7 +8023,7 @@ COMMIT
 - engine: postgres (PostgreSQL 18.6)
 - claim: In this two-table saga model, a READ COMMITTED Reader sees four flight seats after the first commit. A hotel update affects zero rows, then a new compensating transaction restores five seats. No remote service runs.
 
-*Step 1 — book the flight. A local transaction, committed immediately.*
+_Step 1 — book the flight. A local transaction, committed immediately._
 
 ```transcript
 Saga> BEGIN;
@@ -8039,7 +8039,7 @@ Saga> COMMIT;
 COMMIT
 ```
 
-*There is no enclosing transaction across steps. This standalone READ COMMITTED Reader sees the committed intermediate seat count.*
+_There is no enclosing transaction across steps. This standalone READ COMMITTED Reader sees the committed intermediate seat count._
 
 ```transcript
 Reader> SELECT seats FROM flights WHERE id = 1;
@@ -8049,7 +8049,7 @@ Reader> SELECT seats FROM flights WHERE id = 1;
 (1 row)
 ```
 
-*Step 2 — book the hotel. No rooms left: the step fails as a business outcome, not an error.*
+_Step 2 — book the hotel. No rooms left: the step fails as a business outcome, not an error._
 
 ```transcript
 Saga> BEGIN;
@@ -8062,7 +8062,7 @@ Saga> ROLLBACK;
 ROLLBACK
 ```
 
-*Step 1 already committed — there is nothing a ROLLBACK could undo. The saga runs a COMPENSATING transaction: a new forward transaction that reverses the booking.*
+_Step 1 already committed — there is nothing a ROLLBACK could undo. The saga runs a COMPENSATING transaction: a new forward transaction that reverses the booking._
 
 ```transcript
 Saga> BEGIN;
@@ -8085,7 +8085,7 @@ COMMIT
 - engine: postgres (PostgreSQL 18.6)
 - claim: The order and outbox row commit or roll back together in the shown transactions. A relay's rolled-back delete leaves the row selectable again; a committed delete empties the outbox. Publication is not executed.
 
-*The order and its event are written in ONE transaction — both land in the same database.*
+_The order and its event are written in ONE transaction — both land in the same database._
 
 ```transcript
 App> BEGIN;
@@ -8101,7 +8101,7 @@ App> COMMIT;
 COMMIT
 ```
 
-*Atomicity covers the failure path too: no committed order, no event.*
+_Atomicity covers the failure path too: no committed order, no event._
 
 ```transcript
 App> BEGIN;
@@ -8129,7 +8129,7 @@ App> SELECT id, customer, amount FROM orders ORDER BY id;
 (1 row)
 ```
 
-*A relay claims the event exactly like a chapter-5 job-queue worker…*
+_A relay claims the event exactly like a chapter-5 job-queue worker…_
 
 ```transcript
 Relay> BEGIN;
@@ -8142,7 +8142,7 @@ Relay> SELECT id, event FROM outbox ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
 (1 row)
 ```
 
-*A real relay would publish outside this transaction. Here publication is narration only; the DELETE is executed and explicitly rolled back.*
+_A real relay would publish outside this transaction. Here publication is narration only; the DELETE is executed and explicitly rolled back._
 
 ```transcript
 Relay> DELETE FROM outbox WHERE id = 1;
@@ -8152,7 +8152,7 @@ Relay> ROLLBACK;
 ROLLBACK
 ```
 
-*ROLLBACK restored the deleted row. The relay selects it again and commits its deletion. No receiver effect or delivery count is recorded here.*
+_ROLLBACK restored the deleted row. The relay selects it again and commits its deletion. No receiver effect or delivery count is recorded here._
 
 ```transcript
 Relay> BEGIN;
@@ -8184,7 +8184,7 @@ Relay> SELECT count(*)::int AS pending FROM outbox;
 - engine: postgres (PostgreSQL 18.6)
 - claim: With prepared transactions enabled, one prepared update survives backend termination and retains its row lock. VACUUM leaves four occupied ledger tuple slots until a superuser commits the prepared transaction; then it leaves one. No server restart or global coordinator is tested.
 
-*A is one participant in a distributed transfer. It does its work, then PREPARES — phase one.*
+_A is one participant in a distributed transfer. It does its work, then PREPARES — phase one._
 
 ```transcript
 A> BEGIN;
@@ -8197,7 +8197,7 @@ A> PREPARE TRANSACTION 'transfer-42';
 PREPARE TRANSACTION
 ```
 
-*PREPARE detached the transaction from the session: A itself no longer sees its own change.*
+_PREPARE detached the transaction from the session: A itself no longer sees its own change._
 
 ```transcript
 A> SELECT balance FROM accounts WHERE id = 1;
@@ -8213,14 +8213,14 @@ M> SELECT gid, owner, database FROM pg_prepared_xacts;
 (1 row)
 ```
 
-*The prepared transaction still holds its row locks — with no session attached.*
+_The prepared transaction still holds its row locks — with no session attached._
 
 ```transcript
 B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT; -- lock_not_available
 ERROR:  55P03: could not obtain lock on row in relation "accounts"
 ```
 
-*M terminates A's backend. No global coordinator or server process is killed.*
+_M terminates A's backend. No global coordinator or server process is killed._
 
 ```transcript
 M> SELECT pg_terminate_backend(pid) AS terminated
@@ -8234,7 +8234,7 @@ A> SELECT 1;
 ERROR:  ERR_POSTGRES_CONNECTION_CLOSED: Connection closed
 ```
 
-*The originating backend is gone. The prepared entry remains, and B's next NOWAIT request still fails. Server-restart durability is a manual contract, not an executed test here.*
+_The originating backend is gone. The prepared entry remains, and B's next NOWAIT request still fails. Server-restart durability is a manual contract, not an executed test here._
 
 ```transcript
 M> SELECT gid FROM pg_prepared_xacts;
@@ -8247,7 +8247,7 @@ B> SELECT balance FROM accounts WHERE id = 1 FOR UPDATE NOWAIT;
 ERROR:  55P03: could not obtain lock on row in relation "accounts"
 ```
 
-*The prepared transaction retains an old xid horizon. Check occupied tuple slots around VACUUM in ledger, an unrelated table updated after prepare. This does not imply all VACUUM work or every table's reclamation stops.*
+_The prepared transaction retains an old xid horizon. Check occupied tuple slots around VACUUM in ledger, an unrelated table updated after prepare. This does not imply all VACUUM work or every table's reclamation stops._
 
 ```transcript
 B> UPDATE ledger SET n = 1 WHERE id = 1;
@@ -8260,7 +8260,7 @@ B> UPDATE ledger SET n = 3 WHERE id = 1;
 UPDATE 1
 ```
 
-*Four versions of one row on the page — three of them dead.*
+_Four versions of one row on the page — three of them dead._
 
 ```transcript
 B> SELECT count(*)::int AS versions_on_page
@@ -8274,7 +8274,7 @@ B> VACUUM ledger;
 VACUUM
 ```
 
-*The next count checks that these four occupied tuple slots remain after VACUUM, not that all maintenance was a no-op.*
+_The next count checks that these four occupied tuple slots remain after VACUUM, not that all maintenance was a no-op._
 
 ```transcript
 B> SELECT count(*)::int AS versions_on_page
@@ -8285,7 +8285,7 @@ B> SELECT count(*)::int AS versions_on_page
 (1 row)
 ```
 
-*Phase two runs outside a transaction block. B, a superuser in the same database, commits the prepared transaction by name.*
+_Phase two runs outside a transaction block. B, a superuser in the same database, commits the prepared transaction by name._
 
 ```transcript
 B> COMMIT PREPARED 'transfer-42';
@@ -8298,7 +8298,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*And the horizon moves. The same VACUUM, a moment later, finally collects the three dead versions.*
+_And the horizon moves. The same VACUUM, a moment later, finally collects the three dead versions._
 
 ```transcript
 B> VACUUM ledger;
@@ -8338,7 +8338,7 @@ B: 2201 → 1200, reclaimed
 B: heap file still 17 pages
 ```
 
-*A is a worker that claims a job and then hangs: the connection stays open and the transaction never commits. This is the queue's own flavor of "idle in transaction."*
+_A is a worker that claims a job and then hangs: the connection stays open and the transaction never commits. This is the queue's own flavor of "idle in transaction."_
 
 ```transcript
 A> BEGIN;
@@ -8360,7 +8360,7 @@ B> SELECT backend_xid IS NOT NULL AS has_xid
 (1 row)
 ```
 
-*The queue is 1200 rows in 9 pages, and it keeps humming while A sits there. B is a worker using the chapter 5 selection predicate and completion update. B skips A's locked job 1 and claims job 2.*
+_The queue is 1200 rows in 9 pages, and it keeps humming while A sits there. B is a worker using the chapter 5 selection predicate and completion update. B skips A's locked job 1 and claims job 2._
 
 ```transcript
 B> SELECT (pg_relation_size('jobs') / 8192)::int AS pages;
@@ -8386,7 +8386,7 @@ B> COMMIT;
 COMMIT
 ```
 
-*B runs the same selection and completion body a thousand more times. drain(n) commits each cycle, so CALL runs outside a transaction block. Task names are data: no email is sent in this Scenario.*
+_B runs the same selection and completion body a thousand more times. drain(n) commits each cycle, so CALL runs outside a transaction block. Task names are data: no email is sent in this Scenario._
 
 ```transcript
 B> CALL drain(250); -- 250 more claim/complete cycles
@@ -8417,7 +8417,7 @@ B> SELECT count(*)::int AS jobs,
 (1 row)
 ```
 
-*There are 1200 current rows and 1001 additional occupied tuple slots. † The horizon explanation is an inference from PostgreSQL 18's old-transaction vacuum guidance, linked in the lesson. READ COMMITTED does not give A a transaction-wide RR snapshot or access to every old version.*
+_There are 1200 current rows and 1001 additional occupied tuple slots. † The horizon explanation is an inference from PostgreSQL 18's old-transaction vacuum guidance, linked in the lesson. READ COMMITTED does not give A a transaction-wide RR snapshot or access to every old version._
 
 ```transcript
 B> SELECT count(*)::int AS occupied
@@ -8433,7 +8433,7 @@ B> VACUUM jobs;
 VACUUM
 ```
 
-*VACUUM completed, but the occupied line-pointer count did not fall. This measurement does not prove that VACUUM did no other maintenance.*
+_VACUUM completed, but the occupied line-pointer count did not fall. This measurement does not prove that VACUUM did no other maintenance._
 
 ```transcript
 B> SELECT count(*)::int AS occupied
@@ -8449,7 +8449,7 @@ A> COMMIT;
 COMMIT
 ```
 
-*After A commits, a second VACUUM reduces occupied tuple slots to 1200. Commit alone does not perform that cleanup.*
+_After A commits, a second VACUUM reduces occupied tuple slots to 1200. Commit alone does not perform that cleanup._
 
 ```transcript
 B> VACUUM jobs;
@@ -8465,7 +8465,7 @@ B> SELECT count(*)::int AS occupied
 (1 row)
 ```
 
-*The heap file stays at 17 pages in this run. Ordinary VACUUM can truncate entirely empty trailing pages under suitable locking conditions, but does not compact live rows. VACUUM FULL and other table rewrites are separate operations, not executed here. File size alone does not measure reusable space.*
+_The heap file stays at 17 pages in this run. Ordinary VACUUM can truncate entirely empty trailing pages under suitable locking conditions, but does not compact live rows. VACUUM FULL and other table rewrites are separate operations, not executed here. File size alone does not measure reusable space._
 
 ```transcript
 B> SELECT (pg_relation_size('jobs') / 8192)::int AS pages;
@@ -8498,7 +8498,7 @@ B> SET deadlock_timeout = '50ms';
 SET
 ```
 
-*The classic: A and B lock the same two rows in opposite order.*
+_The classic: A and B lock the same two rows in opposite order._
 
 ```transcript
 A> BEGIN;
@@ -8529,7 +8529,7 @@ B> ROLLBACK;
 ROLLBACK
 ```
 
-*No retry is executed here. After B rolls back, flush its statistics and read the counter delta:*
+_No retry is executed here. After B rolls back, flush its statistics and read the counter delta:_
 
 ```transcript
 B> SELECT pg_stat_force_next_flush();
@@ -8554,7 +8554,7 @@ M> SELECT (d.deadlocks - s.deadlocks)::int AS new_deadlocks
 - engine: postgres (PostgreSQL 18.6)
 - claim: Three pg_stat_activity queries identify A's idle READ ONLY REPEATABLE READ transaction, its age over one second, and a retained backend_xmin with no assigned backend_xid. These fields are diagnostics, not a cleanup measurement.
 
-*A starts a READ ONLY report at REPEATABLE READ and pauses before committing.*
+_A starts a READ ONLY report at REPEATABLE READ and pauses before committing._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
@@ -8567,7 +8567,7 @@ A> SELECT count(*)::int AS orders FROM orders;
 (1 row)
 ```
 
-*Detector 1 — the oldest open transaction, and how long it's been open:*
+_Detector 1 — the oldest open transaction, and how long it's been open:_
 
 ```transcript
 M> SELECT application_name, state, now() - xact_start > interval '1 second' AS older_than_1s
@@ -8580,7 +8580,7 @@ M> SELECT application_name, state, now() - xact_start > interval '1 second' AS o
 (1 row)
 ```
 
-*Detector 2 — sessions holding a transaction open while doing nothing:*
+_Detector 2 — sessions holding a transaction open while doing nothing:_
 
 ```transcript
 M> SELECT application_name
@@ -8627,7 +8627,7 @@ A> SELECT pg_sleep(2); -- query_canceled
 ERROR:  57014: canceling statement due to statement timeout
 ```
 
-*The canceled standalone statement's implicit transaction ended; the session remains usable.*
+_The canceled standalone statement's implicit transaction ended; the session remains usable._
 
 ```transcript
 A> SELECT 'still here' AS session;
@@ -8637,7 +8637,7 @@ A> SELECT 'still here' AS session;
 (1 row)
 ```
 
-*In an explicit transaction, statement cancellation leaves the transaction failed.*
+_In an explicit transaction, statement cancellation leaves the transaction failed._
 
 ```transcript
 A> BEGIN;
@@ -8678,7 +8678,7 @@ A> UPDATE accounts SET balance = 999 WHERE id = 1;
 UPDATE 1
 ```
 
-*After the transaction timeout interval, A's backend is absent:*
+_After the transaction timeout interval, A's backend is absent:_
 
 ```transcript
 M> SELECT count(*)::int AS backends FROM pg_stat_activity WHERE application_name = 'A';
@@ -8691,7 +8691,7 @@ A> COMMIT; -- psycopg can receive 25P04; Bun reports the closed connection
 ERROR:  ERR_POSTGRES_CONNECTION_CLOSED: Connection closed
 ```
 
-*The update from the terminated transaction is absent:*
+_The update from the terminated transaction is absent:_
 
 ```transcript
 M> SELECT balance FROM accounts WHERE id = 1;
@@ -8722,7 +8722,7 @@ A> SELECT pg_stat_force_next_flush(); -- stats reach the views lazily; force it 
 (1 row)
 ```
 
-*These are statistics estimates, not an exact heap scan. The small run reports five live and three dead rows:*
+_These are statistics estimates, not an exact heap scan. The small run reports five live and three dead rows:_
 
 ```transcript
 M> SELECT relname, n_live_tup::int, n_dead_tup::int, last_vacuum IS NULL AS no_vacuum_timestamp
@@ -8747,7 +8747,7 @@ M> SELECT relname, n_live_tup::int, n_dead_tup::int, last_vacuum IS NOT NULL AS 
 (1 row)
 ```
 
-*Compare database xid age with the configured autovacuum freeze-launch threshold. Below it is not proof that freezing will finish in time:*
+_Compare database xid age with the configured autovacuum freeze-launch threshold. Below it is not proof that freezing will finish in time:_
 
 ```transcript
 M> SELECT age(datfrozenxid) < current_setting('autovacuum_freeze_max_age')::int AS below_freeze_threshold
@@ -8773,7 +8773,7 @@ M: pg_terminate_backend(A)
 B: ⏵ UPDATE balance = 300 → completes
 ```
 
-*A updates a row and then… goes to lunch. The transaction stays open.*
+_A updates a row and then… goes to lunch. The transaction stays open._
 
 ```transcript
 A> BEGIN;
@@ -8789,7 +8789,7 @@ B> UPDATE accounts SET balance = 300 WHERE id = 1;
 ⏳ B is waiting for a lock…
 ```
 
-*Someone pages you: 'updates are hanging'. This is the query you paste:*
+_Someone pages you: 'updates are hanging'. This is the query you paste:_
 
 ```transcript
 M> SELECT waiter.application_name AS waiter,
@@ -8807,7 +8807,7 @@ M> SELECT waiter.application_name AS waiter,
 (1 row)
 ```
 
-*M has permission to signal A. A true return means the signal was sent, not that termination has finished:*
+_M has permission to signal A. A true return means the signal was sent, not that termination has finished:_
 
 ```transcript
 M> SELECT pg_terminate_backend(pid) AS terminated
@@ -8818,7 +8818,7 @@ M> SELECT pg_terminate_backend(pid) AS terminated
 (1 row)
 ```
 
-*A's transaction dies and rolls back; B gets the lock and finishes at last.*
+_A's transaction dies and rolls back; B gets the lock and finishes at last._
 
 ```transcript
 ⏵ B resumes:

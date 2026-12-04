@@ -10,7 +10,7 @@ B: COMMIT
 A: SELECT → 111, 222 ← both writes, no cross-read
 ```
 
-*A adjusts alice's balance while B adjusts bob's — then each peeks at the other's row. If both saw the other's uncommitted write, information would flow in a circle: A → B → A. No serial order can do that.*
+_A adjusts alice's balance while B adjusts bob's — then each peeks at the other's row. If both saw the other's uncommitted write, information would flow in a circle: A → B → A. No serial order can do that._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;

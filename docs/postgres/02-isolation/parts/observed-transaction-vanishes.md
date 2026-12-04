@@ -13,7 +13,7 @@ B: COMMIT
 C: SELECT → 12, 18 ← now all of B, atomically
 ```
 
-*A rewrites both balances. B will overwrite one of them right after.*
+_A rewrites both balances. B will overwrite one of them right after._
 
 ```transcript
 A> BEGIN ISOLATION LEVEL READ COMMITTED;
@@ -38,7 +38,7 @@ COMMIT
 UPDATE 1
 ```
 
-*C now watches from the side. B holds an uncommitted overwrite of alice — but A's committed transaction must still be visible in full.*
+_C now watches from the side. B holds an uncommitted overwrite of alice — but A's committed transaction must still be visible in full._
 
 ```transcript
 C> SELECT id, balance FROM accounts ORDER BY id; -- A's writes appear together — 11 AND 19

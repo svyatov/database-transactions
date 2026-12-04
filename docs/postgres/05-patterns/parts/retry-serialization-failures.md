@@ -11,7 +11,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*B read 100. Before it writes, A commits a conflicting deposit — B's write is now doomed.*
+_B read 100. Before it writes, A commits a conflicting deposit — B's write is now doomed._
 
 ```transcript
 A> UPDATE accounts SET balance = balance + 10 WHERE id = 1;
@@ -33,7 +33,7 @@ B> SELECT balance FROM accounts WHERE id = 1;
 (1 row)
 ```
 
-*Attempt 2 is a brand-new transaction: it reads 110 — the state that made attempt 1 impossible.*
+_Attempt 2 is a brand-new transaction: it reads 110 — the state that made attempt 1 impossible._
 
 ```transcript
 B> UPDATE accounts SET balance = 115 WHERE id = 1;
